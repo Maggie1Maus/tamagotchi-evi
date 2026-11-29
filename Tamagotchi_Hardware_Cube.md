@@ -241,7 +241,7 @@ Die Nutzerin bevorzugt das **Waveshare RP2350-Touch-LCD-2.8** (BerryBase **WS-30
 Die Nutzerin hat sich für das **Waveshare RP2350-Touch-LCD-2.8** entschieden. Ausschlaggebend waren diese Vorgaben:
 
 - **Farbe soll möglich bleiben.** Evi und die Spielwelt bleiben vorerst schwarz-weiß. Farbe für Möbel, Laden oder neue Zeichnungen soll später ohne Hardwarewechsel möglich sein.
-- **Betrieb mit Batterien**, möglichst AAA, kein Akku als Voraussetzung.
+- **Betrieb mit Batterien**, möglichst AAA, kein Akku als Voraussetzung. *(Überholt am 29. November 2026: aufladbarer Lithium-Akku am Anschluss J1, siehe `PROJEKTSTAND.md`.)*
 - **Evi muss nicht dauerhaft sichtbar sein.** Das Display darf ausgehen und wird per Knopf oder Touch geweckt. Damit entfällt die Anforderung „dauerhaft sichtbar“ aus der Anforderungsliste.
 - Evi wird meist bei Tageslicht angeschaut.
 

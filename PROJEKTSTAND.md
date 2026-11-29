@@ -1,5 +1,14 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Beschluss: aufladbarer Akku statt AAA (29. November 2026)
+
+- Messung der Nutzerin am Board: Mit dem Schlafmodus halten vier AAA nur etwa 2–2,5 Tage. Das ist zu kurz und auf Dauer zu teuer. **Beschluss der Nutzerin: aufladbarer Lithium-Akku, eine kürzere Laufzeit ist in Ordnung**, Hauptsache keine ständigen Batteriekäufe.
+- Platz im Retro Gamer ist sehr knapp: Er lässt sich schon jetzt nicht ganz schließen, die Kabel (Pololu, Diode, AAA-Fach) werden gequetscht. Der Akku soll **flach** sein und Pololu, Diode und Kabel ersetzen. Maße des freien Raums (z. B. des AAA-Fachs) sind noch zu messen.
+- Plan: 3,7-V-LiPo mit Schutzschaltung und MX1.25-Stecker am Akku-Anschluss J1 des Waveshare, geladen per USB-C. Größe grob 603450 (etwa 1000 mAh) bis 803450 (etwa 1500 mAh), je nach Platz. Laufzeit grob 1,5–2 Tage (Schätzung aus der AAA-Messung, nicht gemessen); größere Akkus halten länger, passen aber vermutlich nicht.
+- Vor dem Einstecken **Polung mit dem Multimeter prüfen** (bei vielen Akkus vertauscht). Akku nicht quetschen oder knicken, nicht festklemmen (Brandgefahr bei LiPo); mit doppelseitigem Band oder in einer Tasche fixieren.
+- Firmware: In `software/schritt-10/evi-handy/board.h` muss `BAT_HALTEN` mit Akku auf `true` (sonst schaltet das Board nach dem Loslassen der Taste ab; kostet etwa 2,9 mA). **Noch nicht geändert**, erst wenn der Akku da ist, damit der AAA-Betrieb bis dahin nicht leidet.
+- Weiter offen: Verstärker abschaltbar löten (R24/`SD` zu GP0), Akkuspannung über `BAT_ADC` anzeigen/warnen, Ladezustand und Laden beim Betrieb am Board prüfen.
+
 ## Aufräumen: Archiv (27. November 2026)
 - Neuer Ordner `archiv/` (siehe `archiv/README.md`). Aussortiertes wird dort abgelegt statt gelöscht; die Pfade spiegeln die alten.
 - Archiviert: alte Evi-Fassung `emotionen/evi-*.png`, lose Vorschaubilder und Bildprompts in `entwuerfe/evi/`, Ohr-Tests in `zeichnen/`, doppelte Vorschauen in `graustufen-vorschau/`, männliche Blätter (`maennlich/quellen`), die vier alten Pixel-Evi-Basisbilder, die lokale Evi-Emotionen-ZIP sowie die **Handy-App** (Code, Tests, Icons, `build-art.ps1`, `prepare_besuch.py`) mit ihren Sicherungen.

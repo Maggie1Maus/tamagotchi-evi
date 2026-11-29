@@ -98,8 +98,8 @@ Der vorhandene Retro Gamer (Art.-Nr. 3307) ist ein möglicher Gehäusespender. B
 
 ## 8. Stromversorgung und Datenerhalt
 
-- Batteriebetrieb ist die aktuell gewünschte Richtung; ein Akku ist nicht als Voraussetzung festgelegt.
-- Der Batterietyp bleibt offen. Besprochen wurden Knopfzellen und normale AAA-Batterien.
+- **Entschieden am 29. November 2026:** aufladbarer Lithium-Akku statt AAA-Batterien, weil vier AAA nur etwa 2–2,5 Tage halten und zu teuer werden. Eine kürzere Laufzeit ist in Ordnung. Der Akku muss flach sein (kaum Platz im Retro Gamer). Siehe `PROJEKTSTAND.md`.
+- Früher: Batteriebetrieb mit Knopfzellen oder AAA war die gewünschte Richtung.
 - Ein Batteriewechsel etwa einmal pro Woche wäre akzeptabel; längere Laufzeit wäre ebenfalls willkommen.
 - Das ist eine gewünschte Größenordnung, noch keine technisch bestätigte Laufzeit.
 - Der Spielstand soll beim Batteriewechsel erhalten bleiben.
