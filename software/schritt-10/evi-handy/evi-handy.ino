@@ -36,6 +36,7 @@
 #include "umgebung.h"
 #include "fundbilder.h"
 #include "extras.h"
+#include "erbe.h"
 #include "grau.h"
 #include "zimmerlandschaft.h"
 #include "einrichtung.h"
@@ -156,6 +157,7 @@ void speichern(ms_t jetzt) {
   parkFreundSpeichern();            // Treffen mit den Parkfreunden (parkfreunde.ino)
   stammSpeichern();                 // Stammbaum (stammbaum.ino)
   haushaltSpeichern();              // Partner, Ei, das Tamagotchi davor (haushalt.ino)
+  erbeSpeichern();                  // Ohren, Schwanz, Krause, Muster (erbe.h)
   zimmerSpeichern();
   letztesSpeichern = jetzt;
 }
@@ -1167,6 +1169,7 @@ void setup() {
   parkFreundLaden();              // Treffen mit den Parkfreunden (parkfreunde.ino)
   stammLaden();                   // Stammbaum (stammbaum.ino)
   haushaltLaden();                // Partner, Ei, das Tamagotchi davor (haushalt.ino)
+  erbeLaden();                    // Ohren, Schwanz, Krause, Muster (erbe.h)
   zimmerLaden();
   speichern(jetzt);
   letzteRunde = millis();

@@ -1,5 +1,13 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Kreuzung Evi × Funke im Spiel (Weg 1: nur Erwachsene), 30. November 2026
+
+- **Wunsch der Nutzerin:** Hat Evi Funke als Partner und es schlüpft ein Baby, soll das Kind die Mischung zeigen. Funke und die anderen 19 Figuren behalten ihre bisherigen Bilder (die neuen Zeichnungen gelten nur für die Kinder). **Weg 1:** Baby und Teenager sehen noch aus wie bisher, die **erwachsene** Gestalt zeigt die Mischung. Baby/Teenager/Oma mit eigenen Teilen brauchen später eigene Zeichnungen.
+- **Vererbung** (`evi-handy/erbe.h`): vier Merkmale – Ohren, Schwanz, Krause, Gesichtsmuster (Backenblitze) – kommen je zufällig von Evi oder vom anderen Elternteil. Aufgerufen in `stammEintragenKern` (`stammbaum.ino`), also beim Schlüpfen mit Partner und bei der Notlösung „Neues Ei“. Figuren ohne eigene Zeichnungen (alle außer Funke) ändern nichts: das Kind behält die Merkmale des Tamagotchis davor. Gespeichert im EEPROM ab 2500 (`ErbeStand`, mit Prüfsumme).
+- **Bilder:** `software/schritt-10/tools/make-kreuzung.py` zerlegt die 18 erwachsenen Evi-Bilder in Ebenen (feste Ebenen + Merkmal-Ebenen je Tamagotchi) nach `evi-handy/kreuzung.h` (rund 170 KB). `grau.h` setzt sie zur Laufzeit zusammen, sobald `erbeGemischt()`; ohne Mischung bleiben die fertigen Evi-Bilder. Mit Evis Merkmalen weicht die Zusammensetzung nur bei 0,95 % der Punkte vom fertigen Bild ab. Zeichnungen ragen sie über den Rahmen, werden sie hineingeschoben (Funkes langer Schwanz).
+- **Merkmale je Tamagotchi:** `entwuerfe/evi/zeichnen/erwachsen/merkmale.json` (Evi, Funke; Nummer `figur` wie in `besucherbilder.h`). Neues Tamagotchi: Eintrag ergänzen, Teile nach `CHECKLISTE-neues-tamagotchi.md` zeichnen und benennen, `make-kreuzung.py` laufen lassen.
+- **Noch nicht:** die drei Park-Bilder (schnuppern, untersuchen, zeigen) zeigen noch Evis Merkmale; Baby, Teenager und Oma; Kreuzung von Kreuzungen funktioniert (Erbe wird weitergegeben), solange nur Evi und Funke Merkmale haben. Prüfung `tools/pc-nachbildung/erbe.cpp`. Am Board nicht angesehen; die echte Pico-Übersetzung steht aus.
+
 ## Bildaufträge für Baby- und Kind-Bausteine (30. November 2026)
 
 - Neue Datei `entwuerfe/evi/zeichnen/BILDAUFTRAEGE-baby-kind-bausteine.md`: fertige Prompts für die Bilder-KI, **40 Einzelteile je Altersstufe** (Baby, Kind = Teenager): leerer Kopf, Ohren aufrecht/hängend, Krause (3 Ansichten), Körper (sitzend ×3, hüpfen, laufen, schlafend, hinten, schnüffeln), Schwanz in 7 Haltungen, 4 Pfoten-Gesten, 12 Gesichter, Thermometer, Schmutzflecken, Sprenkel. Ablauf: Referenz = vorhandenes „glücklich“-Bild der Stufe, ein Teil pro Anfrage, Kopf und Körper zuerst. Noch nichts erzeugt oder eingebaut; Oma/Senior nicht enthalten.

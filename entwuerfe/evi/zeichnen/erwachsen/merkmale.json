@@ -1,0 +1,5 @@
+{
+  "_hinweis": "Merkmale (Teile) je Tamagotchi fuer die Kreuzung im Spiel. Wert = Dateiname ohne Endung/Haltung (null = hat das Merkmal nicht). 'figur' = Nummer in besucherbilder.h (Lotti 0, Bit 1, ... Funke 5). Evi ist die Grundfigur und steht immer als erstes. Neues Tamagotchi: Eintrag ergaenzen, dann software/schritt-10/tools/make-kreuzung.py laufen lassen.",
+  "Evi":   {"figur": null, "ohr": "ohr-buschel", "schwanz": "schwanz-buschel", "krause": "krause-evi",   "muster-gesicht": null},
+  "Funke": {"figur": 5,    "ohr": "ohr-funke",   "schwanz": "schwanz-funke",   "krause": "krause-funke", "muster-gesicht": "muster-funke-gesicht"}
+}

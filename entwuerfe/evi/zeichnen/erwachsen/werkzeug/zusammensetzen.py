@@ -152,7 +152,7 @@ def muster_ebene(f):
 
 def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', hals='krause-evi',
           muster_koerper=None, muster_gesicht=None, kopfschmuck=None, pfoten=None, ansicht='frontal', fell=FELL, ausgabe=None,
-          ansichten=None, schiebe=None, koerper_zu=True, ohr_umriss=False, ohr_vor_koerper=False, hals_hinter_koerper=False, krause_ohne_kopf=None, zubehoer=None):
+          ansichten=None, schiebe=None, koerper_zu=True, ohr_umriss=False, ohr_vor_koerper=False, hals_hinter_koerper=False, krause_ohne_kopf=None, zubehoer=None, ebenen=False):
     """Alle Angaben sind Dateinamen ohne .png. Gibt (grau, alpha) zurueck, speichert RGBA wenn ausgabe gesetzt."""
     # ansichten: {'koerper': 'seite', 'schwanz': 'seite'} = Teile aus anderer Ansicht als `ansicht`.
     # schiebe: {'kopf': (dx, dy)} schiebt Kopf samt Gesicht, Ohren, Halsschmuck, Kopfschmuck (Posen-Vorgabe,
@@ -249,6 +249,12 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     i = next(k for k, t in enumerate(mitte) if t[0] == 'koerper') + 1
     mitte = mitte[:i] + auf + mitte[i:]
     g = np.zeros((N, N), np.float32); a = np.zeros((N, N), np.float32)
+    if ebenen:     # einzelne Ebenen von hinten nach vorn zurueckgeben (fuer die Kreuzungs-Bilder im Spiel)
+        out = []
+        for art, name, ebene, spiegeln in hinten + mitte + vorne:
+            eg, ea = drauf(np.zeros((N, N), np.float32), np.zeros((N, N), np.float32), ebene, spiegeln, axis)
+            out.append((art, name, eg, ea))
+        return out
     for _, _, ebene, spiegeln in hinten + mitte + vorne:
         g, a = drauf(g, a, ebene, spiegeln, axis)
     if ausgabe:
