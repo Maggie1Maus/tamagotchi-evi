@@ -140,7 +140,7 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     kb = bauen_ebene(P('koerper', ansicht, koerper), 5, lambda rk: fell,  # neuer Koerper hat keine Luecke zwischen den Vorderbeinen mehr
                      zu=[(814, 1145, 1096, 1134)] if koerper_zu else None)
     kr = bauen_ebene(P('halsschmuck', ansicht, hals), 4, lambda rk: -1., abdeckung=KRAUSE)
-    ge = eigen(P('gesichter', ansicht, gesicht))
+    ge = eigen(P('gesichter', ansicht, gesicht)) if gesicht else None
     ys, xs = np.nonzero(kp.cover)
     cx, cy, R = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min()) / 2
     axis = int(round(cx))
@@ -150,7 +150,7 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
         oh = bauen_ebene(ohr_pfad, 4, lambda rk: fell, abdeckung=fell)
     else:
         oh = bauen_ebene(ohr_pfad, 4, (lambda rk: fell) if ohr_pfad != P('ohren', ansicht, ohr) else (lambda rk: fell if rk != 1 else INN))
-    kp = mv(kp, 'kopf_'); oh = mv(oh, 'ohr'); kr = mv(kr, 'hals'); ge = mv(ge, 'gesicht')
+    kp = mv(kp, 'kopf_'); oh = mv(oh, 'ohr'); kr = mv(kr, 'hals'); ge = mv(ge, 'gesicht') if ge else None
     cx += kdx; cy += kdy; axis += kdx
     yy, xx = np.mgrid[0:N, 0:N]
     t = ((xx - cx) + (yy - cy)) / (2 * R)
@@ -163,22 +163,27 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     rand_(kr, 9, 18); schatten(kr, dH, 32, 55, 1)
     # Reihenfolge von hinten nach vorn. Endet ein Dateiname auf __vorne oder __hinten,
     # liegt das Teil ganz vorn bzw. ganz hinten, egal was sonst die Regel waere.
-    teile = [('schwanz', schwanz, sw, False), ('ohr', ohr, oh, False)]
+    schwanz_vorn = ansichten.get('schwanz', ansicht) == 'hinten'     # Rueckansicht: Schwanz liegt vor dem Koerper
+    teile = [] if schwanz_vorn else [('schwanz', schwanz, sw, False)]
+    teile.append(('ohr', ohr, oh, False))
     if not beide: teile.append(('ohr', ohr, oh, True))
     teile.append(('koerper', koerper, kb, False))
+    if schwanz_vorn: teile.append(('schwanz', schwanz, sw, False))
     if muster_koerper:
         m = muster_ebene(P('muster', ansicht, muster_koerper)); m.a = m.a * (kb.cover | (kb.a > 0))
         teile.append(('m', muster_koerper, m, False))
+    hals_zuerst = ansichten.get('hals', ansicht) == 'hinten'      # Rueckansicht: Krause sitzt hinter dem Kopf
+    if hals_zuerst: teile.append(('hals', hals, kr, False))
     teile.append(('kopf', kopf, kp, False))
     if muster_gesicht:
         m = mv(muster_ebene(P('muster', ansicht, muster_gesicht)), 'muster'); m.a = m.a * kp.cover
         teile.append(('m', muster_gesicht, m, False))
-    teile.append(('hals', hals, kr, False))
+    if not hals_zuerst: teile.append(('hals', hals, kr, False))
     if kopfschmuck:
         ks = mv(bauen_ebene(P('kopfschmuck', ansicht, kopfschmuck), 4, lambda rk: fell), 'kopfschmuck')
         rand_(ks, 14, 16); schatten(ks, dH, 20, 35, 1)
         teile.append(('kopfschmuck', kopfschmuck, ks, False))
-    teile.append(('gesicht', gesicht, ge, False))
+    if ge is not None: teile.append(('gesicht', gesicht, ge, False))
     if pfoten:
         pf = bauen_ebene(P('pfoten', ansicht, pfoten), 4, lambda rk: fell)
         rand_(pf, 16, 20)

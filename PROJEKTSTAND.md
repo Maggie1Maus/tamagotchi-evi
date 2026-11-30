@@ -1,5 +1,11 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Rückansicht (Fenster) und schlafend eingebaut (30. November 2026)
+
+- Die Nutzerin hat die Rückansicht hochgeladen (Körper, Halskrause, Schwänze buschig/dünn/dünn-fleckig) sowie Körper und Schwanz für schlafend. Einsortiert nach `koerper/hinten/koerper-sitzend`, `halsschmuck/hinten/krause-evi`, `schwaenze/hinten/schwanz-buschel|duenn|duenn-flecken`, `koerper/seite/koerper-schlafend`, `schwaenze/seite/schwanz-schlafend`.
+- **fenster** (Rückansicht): Kopf und Ohren (nur Umriss) aus `frontal`, ohne Gesicht; Schwanz liegt vor dem Körper, die Krause hinter dem Kopf (beides automatisch bei Ansicht `hinten`). **Kopf und Ohren von hinten sind nicht gezeichnet**: es werden Kopf und Ohren von vorn verwendet. **schlafend**: Körper/Schwanz liegend, Kopf von vorn mit Schlafgesicht und hängenden Ohren, nicht geschoben. Beide sind in `evigrau.h`, PC-Prüfungen laufen durch, am Board nicht angesehen.
+- Noch offen: hüpfen, Garten schnuppern, Garten untersuchen (Nutzerin zeichnet), Thermometer (krank) und Schmutzflecken + Stinklinien (schmutzig).
+
 ## Ohren nur als Umriss (30. November 2026)
 
 - `zusammensetzen.bauen` kann Ohren auf den **Außenumriss** reduzieren: Innenlinien (Innenohr) fallen weg, die Fläche wird ganz mit Fell gefüllt. **Automatisch bei jeder Ohr-Zeichnung im Ordner `ohren/hinten/`** (Rückansicht), sonst mit `ohr_umriss=True`. Getestet mit buschel, stitch, schlapp. Die Nutzerin muss Ohren also nicht mehr ohne Innenohr neu zeichnen; Innenohr bleibt in den Vorderansichten sichtbar.

@@ -29,6 +29,12 @@ REZEPTE = {
     'beleidigt': ('beleidigt', OH, SG, KV, 'arme-verschraenkt__aufkoerper'),
     'garten-zeigen': ('gluecklich', OB, SB, KV, 'pfoten-hoch'),
     'drehen': ('gluecklich', OB, SB, K, None),   # Evi dreht sich nur (das Spiel spiegelt sie), kein eigener Koerper noetig
+    # schlafend: Koerper und Schwanz liegend (seite/), Kopf mit Schlafgesicht und haengende Ohren von vorn, nicht geschoben
+    'schlafend': ('schlafend', OH, 'schwanz-schlafend', 'koerper-schlafend', None,
+                  dict(ansichten={'koerper': 'seite', 'schwanz': 'seite'}, koerper_zu=False)),
+    # fenster: Rueckansicht; Kopf und Ohren (nur Umriss, innen gefuellt) von vorn, kein Gesicht
+    'fenster': (None, OB, SB, 'koerper-sitzend', None,
+                dict(ansicht='hinten', ansichten={'kopf': 'frontal', 'ohr': 'frontal'}, ohr_umriss=True)),
     # laufen: Koerper und Schwanz von der Seite, Kopf/Gesicht/Ohren/Krause von vorn und per Posen-Vorgabe geschoben
     # (posen/evi-laufen-seite.txt). laufen = froehlich mit offenem Mund (nur die ersten Sekunden), laufen-muede = danach.
     'laufen': ('gluecklich', OB, 'schwanz-buschel-laufen', 'koerper-laufen', None, LAUF),
@@ -43,7 +49,7 @@ def main():
     cell0, _, _ = z.standard_raster(g0, a0)
     for name, (ge, oh, sw, ko, pf, *extra) in REZEPTE.items():
         if nur and name not in nur: continue
-        g, a = z.bauen('gesicht-' + ge, oh, sw, koerper=ko, pfoten=pf, **(extra[0] if extra else {}))
+        g, a = z.bauen('gesicht-' + ge if ge else None, oh, sw, koerper=ko, pfoten=pf, **(extra[0] if extra else {}))
         alt = {'ruhe': 'gluecklich', 'laufen-muede': 'laufen'}.get(name, name)           # ruhe gibt es in der ZIP nicht: Groesse von glücklich
         w, h = Image.open(io.BytesIO(zf.read(f'Sprites/04-Erwachsen/{alt}.png'))).size
         ys, xs = np.nonzero(a * 255 > 60); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
