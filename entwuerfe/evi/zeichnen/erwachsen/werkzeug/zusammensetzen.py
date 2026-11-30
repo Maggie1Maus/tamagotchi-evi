@@ -115,6 +115,38 @@ def nur_umriss(f):
     fd, p = tempfile.mkstemp(suffix='.png'); os.close(fd)
     Image.fromarray(img, 'RGBA').save(p); return p
 
+def krause_ausschneiden(kr, koerper_pfad, punkt):
+    """Schneidet die Krause im Kopf aus, der im Koerper steckt ((x, y) = Punkt im Kopf): nur Seitenbueschel bleiben (Schnueffeln)."""
+    lk, ak = lesen(koerper_pfad)
+    lab, _ = ndi.label(~dil((ak >= 90) & (lk < 140), 5))
+    kopf_maske = dil(ndi.binary_fill_holes(lab == lab[punkt[1], punkt[0]]), 8)
+    innen = ndi.binary_erosion(ndi.binary_fill_holes(lab == lab[punkt[1], punkt[0]]), iterations=45)
+    kopf_maske |= dil((ak >= 90) & (lk < 140) & dil(innen, 25), 12)       # Gesichtslinien (Augen, Nase) bleiben frei von der Krause
+    kh = lab == lab[punkt[1], punkt[0]]
+    yk, xk = np.nonzero(kh)
+    for i in range(1, lab.max() + 1):                       # kleine Flaechen im Kopf-Rechteck (z. B. die Nase) gehoeren zum Gesicht
+        m = lab == i; n = int(m.sum())
+        if 0 < n < 20000 and m[yk.min():yk.max(), xk.min():xk.max()].any() and np.nonzero(m)[1].mean() > xk.min() + 150 and np.nonzero(m)[1].mean() < xk.max() - 150:
+            kopf_maske |= dil(m, 10)
+    for f in ('g', 'a'): getattr(kr, f)[kopf_maske] = 0
+    for f in ('line', 'shad', 'cover'): getattr(kr, f)[kopf_maske] = False
+    kinn = np.zeros_like(kopf_maske); kinn[yk.max() - 60:, xk.min() + 90:xk.max() - 90] = True     # unter dem Kinn keine Krause
+    for f in ('g', 'a'): getattr(kr, f)[kinn] = 0
+    for f in ('line', 'shad', 'cover'): getattr(kr, f)[kinn] = False
+    cl, cn = ndi.label(kr.cover)                              # winzige Krause-Reste im Gesicht (z. B. unter der Nase) entfernen
+    for i in range(1, cn + 1):
+        m = cl == i
+        if m.sum() < 2500 and xk.min() < np.nonzero(m)[1].mean() < xk.max():
+            for f in ('g', 'a'): getattr(kr, f)[m] = 0
+            for f in ('line', 'shad', 'cover'): getattr(kr, f)[m] = False
+    return kr
+
+def krause_bauen(pfad):
+    """Krause immer weiss; ist die Zeichnung nur ein Umriss, werden die geschlossenen Flaechen weiss gefuellt."""
+    lk0, ak0 = lesen(pfad)
+    hat = ((ak0 > 0) & (lk0 >= 140)).sum() > 1000
+    return bauen_ebene(pfad, 4, (lambda rk: -1.) if hat else (lambda rk: 255.), abdeckung=255.)
+
 def muster_ebene(f):
     e = eigen(f, LIN); return e
 
@@ -145,29 +177,7 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     krause_hat_fuellung = ((ak0 > 0) & (lk0 >= 140)).sum() > 1000
     kr = bauen_ebene(P('halsschmuck', ansicht, hals), 4, (lambda rk: -1.) if krause_hat_fuellung else (lambda rk: 255.), abdeckung=255.)
     ge = eigen(P('gesichter', ansicht, gesicht)) if gesicht else None
-    if krause_ohne_kopf:     # (x, y) liegt im Kopf, der im Koerper steckt: die Krause wird dort ausgeschnitten (Kopf liegt davor)
-        lk, ak = lesen(P('koerper', ansicht, koerper))
-        lab, _ = ndi.label(~dil((ak >= 90) & (lk < 140), 5))
-        kopf_maske = dil(ndi.binary_fill_holes(lab == lab[krause_ohne_kopf[1], krause_ohne_kopf[0]]), 8)
-        innen = ndi.binary_erosion(ndi.binary_fill_holes(lab == lab[krause_ohne_kopf[1], krause_ohne_kopf[0]]), iterations=45)
-        kopf_maske |= dil((ak >= 90) & (lk < 140) & dil(innen, 25), 12)       # Gesichtslinien (Augen, Nase) bleiben frei von der Krause
-        kh = lab == lab[krause_ohne_kopf[1], krause_ohne_kopf[0]]
-        yk, xk = np.nonzero(kh)
-        for i in range(1, lab.max() + 1):                       # kleine Flaechen im Kopf-Rechteck (z. B. die Nase) gehoeren zum Gesicht
-            m = lab == i; n = int(m.sum())
-            if 0 < n < 20000 and m[yk.min():yk.max(), xk.min():xk.max()].any() and np.nonzero(m)[1].mean() > xk.min() + 150 and np.nonzero(m)[1].mean() < xk.max() - 150:
-                kopf_maske |= dil(m, 10)
-        for f in ('g', 'a'): getattr(kr, f)[kopf_maske] = 0
-        for f in ('line', 'shad', 'cover'): getattr(kr, f)[kopf_maske] = False
-        kinn = np.zeros_like(kopf_maske); kinn[yk.max() - 60:, xk.min() + 90:xk.max() - 90] = True     # unter dem Kinn keine Krause
-        for f in ('g', 'a'): getattr(kr, f)[kinn] = 0
-        for f in ('line', 'shad', 'cover'): getattr(kr, f)[kinn] = False
-        cl, cn = ndi.label(kr.cover)                              # winzige Krause-Reste im Gesicht (z. B. unter der Nase) entfernen
-        for i in range(1, cn + 1):
-            m = cl == i
-            if m.sum() < 2500 and xk.min() < np.nonzero(m)[1].mean() < xk.max():
-                for f in ('g', 'a'): getattr(kr, f)[m] = 0
-                for f in ('line', 'shad', 'cover'): getattr(kr, f)[m] = False
+    if krause_ohne_kopf: krause_ausschneiden(kr, P('koerper', ansicht, koerper), krause_ohne_kopf)
     ys, xs = np.nonzero(kp.cover if kopf else kb.cover)
     cx, cy, R = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min()) / 2
     axis = int(round(cx))

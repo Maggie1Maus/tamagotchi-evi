@@ -27,7 +27,7 @@ small{opacity:.7}
 <p class="s">Alles, was in den Ordnern liegt. Neue Teile erscheinen nach dem nächsten <code>bauen.py</code> (sag Claude Bescheid).</p>
 <div class="grid">
 <div class="card">
- <div class="row"><div><label>Altersstufe</label><select id="stufe"></select></div><div><label>Ansicht</label><select id="ansicht"></select></div></div>
+ <div class="row"><div><label>Altersstufe</label><select id="stufe"></select></div><div><label>Haltung</label><select id="ansicht"></select></div></div>
  <label>Elternteil 1</label><select id="e1"></select>
  <label>Elternteil 2</label><select id="e2"></select>
  <div class="row"><button id="wuerfeln">Kind würfeln</button><button id="laden" class="z">Elternteil 1 laden</button></div>
@@ -63,17 +63,17 @@ function fuelleAlles(){
   if(!items.length){sel.disabled=true}sel.onchange=()=>{wahl[s]=sel.value;herkunft={};zeichne()}});
  box.insertAdjacentHTML('beforeend',`<label>Stimmung (Gesicht)</label><select data-s="gesicht"></select>`);
  const g=box.lastElementChild;opt(g,d.teile.filter(t=>t.slot==='gesicht').map(t=>[t.datei,t.name.replace('gesicht-','')]));g.onchange=()=>{wahl.gesicht=g.value;zeichne()};
- wahl={};if(tm.length){laden(tm[0])}else{SLOTS.forEach(([s])=>{const f=d.teile.find(t=>t.slot===s);wahl[s]=f?f.datei:''});zeichne()}
+ wahl={};$('haengt').checked=!!d.haengt;g.disabled=!!d.ohneGesicht;if(tm.length){laden(tm[0])}else{SLOTS.forEach(([s])=>{const f=d.teile.find(t=>t.slot===s);wahl[s]=f?f.datei:''});zeichne()}
 }
-function laden(name){const r=D().tamagotchis[name]||{};wahl={...wahl};SLOTS.forEach(([s])=>wahl[s]=r[s]||'');wahl.gesicht=wahl.gesicht||r.gesicht||'';herkunft={};
- const g=document.querySelector('[data-s=gesicht]');if(!wahl.gesicht||!D().teile.find(t=>t.datei===wahl.gesicht&&t.slot==='gesicht')){const f=D().teile.find(t=>t.slot==='gesicht');wahl.gesicht=f?f.datei:''}zeichne()}
+function laden(name){const r=D().tamagotchis[name]||{};wahl={...wahl};SLOTS.forEach(([s])=>wahl[s]=r[s]||'');wahl.gesicht=D().ohneGesicht?'':(wahl.gesicht||r.gesicht||D().gesicht||'');herkunft={};
+ const g=document.querySelector('[data-s=gesicht]');if(!D().ohneGesicht&&(!wahl.gesicht||!D().teile.find(t=>t.datei===wahl.gesicht&&t.slot==='gesicht'))){const f=D().teile.find(t=>t.datei===D().gesicht&&t.slot==='gesicht')||D().teile.find(t=>t.slot==='gesicht');wahl.gesicht=f?f.datei:''}zeichne()}
 function wuerfeln(){const d=D(),A=d.tamagotchis[$('e1').value]||{},B=d.tamagotchis[$('e2').value]||{};herkunft={};
  SLOTS.forEach(([s,l])=>{const von=Math.random()<.5?$('e1').value:$('e2').value;let v=(von===$('e1').value?A:B)[s]||'';let w=von;
   wahl[s]=v;herkunft[s]=w});zeichne()}
 function reihe(){const d=D(),l=[];[...SLOTS.map(x=>x[0]),'gesicht'].forEach(s=>{let t=d.teile.find(t=>t.slot===s&&t.datei===wahl[s]);
   if(t&&$('haengt').checked&&(s==='ohr'||s==='schwanz')){const z=d.teile.find(u=>u.slot===s&&u.zustand&&u.name===t.name+(s==='ohr'?'-haengend':'-gesenkt'));if(z)t=z}
   if(t)l.push(t)});
- const o=a=>a.schicht==='aufkoerper'?2.5:RANG[a.slot],h=l.filter(t=>t.schicht==='hinten').sort((a,b)=>o(a)-o(b)),m=l.filter(t=>t.schicht==='mitte'||t.schicht==='aufkoerper').sort((a,b)=>o(a)-o(b)),v=l.filter(t=>t.schicht==='vorne').sort((a,b)=>o(a)-o(b));return[...h,...m,...v]}
+ const rg=D().rang||{},o=a=>a.schicht==='aufkoerper'?2.5:(rg[a.slot]!==undefined?rg[a.slot]:RANG[a.slot]),h=l.filter(t=>t.schicht==='hinten').sort((a,b)=>o(a)-o(b)),m=l.filter(t=>t.schicht==='mitte'||t.schicht==='aufkoerper').sort((a,b)=>o(a)-o(b)),v=l.filter(t=>t.schicht==='vorne').sort((a,b)=>o(a)-o(b));return[...h,...m,...v]}
 async function zeichne(){
  document.querySelectorAll('#slots select').forEach(s=>{if(wahl[s.dataset.s]!==undefined)s.value=wahl[s.dataset.s]});
  const teile=reihe();await Promise.all(teile.map(t=>{const i=bild(t);return i.complete?1:new Promise(r=>i.onload=r)}));

@@ -1,5 +1,11 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Generator mit Haltungen, neues neutrales Gesicht (30. November 2026, nachts)
+
+- **Neues neutrales Gesicht** (`gesichter/frontal/gesicht-neutral.png`) von der Nutzerin; das alte liegt in `archiv/entwuerfe/evi/zeichnen/erwachsen/gesichter/frontal/`. Im Spiel nutzt nur `ruhe` das neutrale Gesicht (neu gebaut, `evigrau.h` neu); Generator und Rezepte lesen die Datei direkt.
+- **Generator** (`generator/bauen.py`, `HALTUNGEN`): statt „Ansicht“ jetzt **Haltung** (sitzend, hüpfen, laufen, schlafend, Fenster, Schnüffeln) je Altersstufe. Jede Haltung nimmt Körper und Schwänze aus dem passenden Ordner (Endung `-laufen`, `-schlafend`, `-huepfen`; hinten/schnueffeln ohne Endung), Kopf/Ohren/Gesicht/Krause von vorn (laufen um 28 Pixel geschoben, Fenster mit Ohr-Umriss und ohne Gesicht, schlafend mit hängenden Ohren vor dem Körper, Schnüffeln mit ausgeschnittener Krause). Tamagotchi-Rezepte werden aus `posen/*-sitzen-frontal.txt` auf die Haltung übertragen (fehlt ein Schwanz in einer Haltung, nimmt er die nächstähnliche Variante). Körper-Muster gibt es nur sitzend. In Chromium getestet (Funke in allen sechs Haltungen). `krause_ausschneiden` und `krause_bauen` jetzt als Funktionen in `zusammensetzen.py`.
+- **Noch nicht im Spiel:** Kreuzungen (Evi × Funke) – dafür brauchen Baby und Teenager eigene Teile; siehe Checkliste.
+
 ## Funke im Generator, buschiger Schlafschwanz (30. November 2026, nachts)
 
 - **Funke** (erwachsen, Teile von der Nutzerin): `ohren/frontal/ohr-funke(-haengend)`, `halsschmuck/frontal/krause-funke`, `muster/frontal/muster-funke-gesicht` (Backenblitze), Schwanz in 7 Haltungen (`schwanz-funke` sitzend, `-gesenkt`, `-huepfen` frontal; `-laufen`, `-schlafend` seite; `hinten/` und `schnueffeln/schwanz-funke`). Rezept `posen/funke-sitzen-frontal.txt`. Generator neu gebaut (`generator/index.html`; Funke erscheint als Tamagotchi in der Frontalansicht; hüpfen-Schwänze zählen wie gesenkt als Zustand und stehen nicht in der Auswahl). Schwänze mit „funke“ im Namen bekommen wie „buschel“ die helle Spitze.
