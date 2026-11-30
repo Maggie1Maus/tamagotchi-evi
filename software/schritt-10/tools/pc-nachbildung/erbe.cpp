@@ -87,6 +87,15 @@ int main() {
   const uint8_t gen[][4] = {{0, 0, 0, 0}, {1, 1, 1, 1}, {1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
   const Bild* zeigen[] = {&ART_ERWACHSEN_GLUECKLICH, &ART_ERWACHSEN_LAUFEN, &ART_ERWACHSEN_SCHLAFEND, &ART_ERWACHSEN_FENSTER, &ART_ERWACHSEN_HUEPFEN, &ART_ERWACHSEN_KRANK, &ART_ERWACHSEN_MUEDE};
   const char* zn[] = {"gluecklich", "laufen", "schlafend", "fenster", "huepfen", "krank", "muede"};
+  const Bild* zeigenBaby[] = {&ART_BABY_GLUECKLICH, &ART_BABY_LAUFEN, &ART_BABY_SCHLAFEND, &ART_BABY_FENSTER, &ART_BABY_HUEPFEN, &ART_BABY_KRANK, &ART_BABY_HUNGRIG, &ART_BABY_BELEIDIGT};
+  const char* znBaby[] = {"gluecklich", "laufen", "schlafend", "fenster", "huepfen", "krank", "hungrig", "beleidigt"};
+  for (size_t b = 0; b < sizeof(zeigenBaby) / sizeof(zeigenBaby[0]); b++) {
+    const KPose* kp = kreuzPoseFinden(*zeigenBaby[b]);
+    for (size_t g = 0; g < sizeof(gen) / sizeof(gen[0]); g++) {
+      char name[64]; snprintf(name, sizeof(name), "erbe-baby-%s-%d%d%d%d.pgm", znBaby[b], gen[g][0], gen[g][1], gen[g][2], gen[g][3]);
+      if (kp) pgm(name, *kp, kreuzBauen(*kp, gen[g]));
+    }
+  }
   for (size_t b = 0; b < sizeof(zeigen) / sizeof(zeigen[0]); b++) {
     const KPose* kp = kreuzPoseFinden(*zeigen[b]);
     for (size_t g = 0; g < sizeof(gen) / sizeof(gen[0]); g++) {
@@ -99,7 +108,26 @@ int main() {
   PRUEFE(grauDaten(ART_ERWACHSEN_GLUECKLICH) == kreuzPuffer, "gemischtes Tamagotchi: grauDaten liefert das zusammengesetzte Bild");
   erbeSetzen(0, 0, 0, 0);
   PRUEFE(grauDaten(ART_ERWACHSEN_GLUECKLICH) == fertig(&ART_ERWACHSEN_GLUECKLICH), "Evi ohne Mischung: grauDaten liefert das fertige Bild");
-  PRUEFE(grauDaten(ART_BABY_GLUECKLICH) == fertig(&ART_BABY_GLUECKLICH), "Baby bleibt unverändert");
+  PRUEFE(grauDaten(ART_BABY_GLUECKLICH) == fertig(&ART_BABY_GLUECKLICH), "Baby ohne Mischung: grauDaten liefert das fertige Bild");
+  erbeSetzen(1, 1, 1, 1);
+  PRUEFE(grauDaten(ART_BABY_GLUECKLICH) == kreuzPuffer, "gemischtes Baby: grauDaten liefert das zusammengesetzte Bild");
+  { // jede Baby-Pose, die es gibt, hat eine Kreuzungsfassung, und Funke sieht anders aus als Evi
+    const Bild* alleBaby[] = {&ART_BABY_BASE, &ART_BABY_GLUECKLICH, &ART_BABY_HUNGRIG, &ART_BABY_TRAURIG, &ART_BABY_MUEDE, &ART_BABY_KRANK, &ART_BABY_SCHMUTZIG,
+      &ART_BABY_SCHLAFEND, &ART_BABY_BELEIDIGT, &ART_BABY_LAUFEN, &ART_BABY_FENSTER, &ART_BABY_DENKEN, &ART_BABY_SINGEN, &ART_BABY_GAEHNEN,
+      &ART_BABY_DREHEN, &ART_BABY_HUEPFEN, &ART_BABY_STAUNEN};
+    int fehlt = 0, gleich = 0; const uint8_t funke[4] = {1, 1, 1, 1};
+    static uint8_t kopie[8192];
+    for (const Bild* bb : alleBaby) {
+      const KPose* p = kreuzPoseFinden(*bb);
+      if (!p) { fehlt++; continue; }
+      const int n = (p->w * p->h + 1) / 2;
+      memcpy(kopie, kreuzBauen(*p, evi0), n);
+      if (!memcmp(kopie, kreuzBauen(*p, funke), n)) gleich++;
+    }
+    printf("Baby-Posen ohne Kreuzung: %d, ohne Unterschied zu Evi: %d\n", fehlt, gleich);
+    PRUEFE(fehlt == 0 && gleich == 0, "Baby: alle 17 Posen haben eine Kreuzung, die anders aussieht als Evi");
+  }
+  erbeSetzen(0, 0, 0, 0);
 
   printf(fehler ? "%d Fehler\n" : "Alles in Ordnung.\n", fehler);
   return fehler ? 1 : 0;

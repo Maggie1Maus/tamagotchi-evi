@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Baut die Kreuzungs-Bilder der erwachsenen Evi: evi-handy/kreuzung.h.
+"""Baut die Kreuzungs-Bilder der erwachsenen Evi und des Babys: evi-handy/kreuzung.h.
 Das Kind von Evi und einem Tamagotchi mit eigenen Zeichnungen (entwuerfe/evi/zeichnen/erwachsen/merkmale.json, bisher Funke)
 erbt Ohren, Schwanz, Krause und Gesichtsmuster zufaellig von einem Elternteil. Damit das Spiel jede Mischung zeichnen kann,
 werden die Bilder der erwachsenen Evi in Ebenen zerlegt: feste Ebenen (Koerper, Kopf, Gesicht, ...) und Merkmal-Ebenen
 (Ohren, Schwanz, Krause, Muster) mit je einer Fassung pro Tamagotchi. Das Spiel legt die Ebenen zur Laufzeit uebereinander.
-Aufruf: python3 make-kreuzung.py   (dauert einige Minuten, nutzt mehrere Prozessoren)"""
+Das Baby (Teile aus zeichnen/baby/, Funke-Teile dort ebenfalls) bekommt dieselben Ebenen; die Spiel-Bilder tragen die Namen ART_BABY_*.
+Aufruf: python3 make-kreuzung.py [erwachsen|baby] [pose ...]   (dauert einige Minuten, nutzt mehrere Prozessoren)"""
 import importlib.util, io, json, os, sys, zipfile
 from multiprocessing import Pool
 import numpy as np
@@ -44,9 +45,13 @@ def art_von(art, name, muster_name):
     if art == 'm' and muster_name and name == muster_name: return 'muster-gesicht'
     return None
 
-def teil_namen(pose, tama, rez):
+WURZEL = {'erwachsen': os.path.join(REPO, 'entwuerfe/evi/zeichnen/erwachsen'), 'baby': os.path.join(REPO, 'entwuerfe/evi/zeichnen/baby')}
+BABY_POSEN = [p for p in BILD if p != 'laufen-muede']          # laufen-muede gibt es nur fuer Erwachsene
+
+def teil_namen(pose, tama, rez, stufe='erwachsen'):
     """Ohr-, Schwanz-, Krause- und Musternamen dieses Tamagotchis fuer die Pose (aus dem Evi-Rezept abgeleitet)."""
     ge, oh, sw, ko, pf, *extra = rez; extra = dict(extra[0]) if extra else {}
+    if stufe == 'baby': extra = SS.baby_extra(pose)
     m = MERKMALE[tama]; evi = MERKMALE['Evi']
     ohr = oh.replace(evi['ohr'], m['ohr']) if m['ohr'] else oh
     schwanz = sw.replace(evi['schwanz'], m['schwanz']) if m['schwanz'] else sw
@@ -56,23 +61,32 @@ def teil_namen(pose, tama, rez):
     muster = m['muster-gesicht'] if (ge is not None and m['muster-gesicht']) else None
     return ohr, schwanz, krause, muster, extra
 
-def rendern(pose, tama):
+def rendern(pose, tama, stufe='erwachsen'):
+    z.W = WURZEL[stufe]
     rez = SS.REZEPTE[pose]; ge, oh, sw, ko, pf, *_ = rez
-    ohr, schwanz, krause, muster, extra = teil_namen(pose, tama, rez)
+    ohr, schwanz, krause, muster, extra = teil_namen(pose, tama, rez, stufe)
     kw = dict(extra)
     if muster: kw['muster_gesicht'] = muster
     ebenen = z.bauen('gesicht-' + ge if ge else None, ohr, schwanz, koerper=ko, pfoten=pf, hals=krause, ebenen=True, **kw)
     return ebenen, muster
 
-def arbeit(pose):
-    print('Pose', pose, flush=True)
-    evi_e, _ = rendern(pose, 'Evi')
-    voll = {t: rendern(pose, t) for t in TAMAS[1:]}              # je weiteres Tamagotchi eine Fassung mit all seinen Merkmalen
+def arbeit(auftrag):
+    stufe, pose = auftrag
+    print(stufe, 'Pose', pose, flush=True)
+    evi_e, _ = rendern(pose, 'Evi', stufe)
+    voll = {t: rendern(pose, t, stufe) for t in TAMAS[1:]}       # je weiteres Tamagotchi eine Fassung mit all seinen Merkmalen
     # Rahmen wie spiel-sprites: Groesse des alten Bildes, Massstab/Ursprung der fertigen Evi
-    zf = zipfile.ZipFile(SS.ZIP)
-    alt = {'ruhe': 'gluecklich', 'laufen-muede': 'laufen'}.get(pose, pose)
-    w, h = Image.open(io.BytesIO(zf.read(f'Sprites/04-Erwachsen/{alt}.png'))).size
-    g0, a0 = z.bauen('gesicht-neutral', SS.OB, SS.SB); cell0 = z.standard_raster(g0, a0)[0]
+    z.W = WURZEL[stufe]
+    if stufe == 'baby':
+        gr = SS.groessen_aus_spiel(); w, h = gr['ART_BABY_' + SS.BABY_ZUSTAND[pose]]
+        w0, h0 = gr['ART_BABY_GLUECKLICH']
+        gl, _ = rendern('gluecklich', 'Evi', 'baby'); g0, a0 = verbinden([(e[2], e[3]) for e in gl])
+        ys, xs = np.nonzero(a0 * 255 > 60); cell0 = max((xs.max() + 1 - xs.min()) / w0, (ys.max() + 1 - ys.min()) / h0)
+    else:
+        zf = zipfile.ZipFile(SS.ZIP)
+        alt = {'ruhe': 'gluecklich', 'laufen-muede': 'laufen'}.get(pose, pose)
+        w, h = Image.open(io.BytesIO(zf.read(f'Sprites/04-Erwachsen/{alt}.png'))).size
+        g0, a0 = z.bauen('gesicht-neutral', SS.OB, SS.SB); cell0 = z.standard_raster(g0, a0)[0]
     g, a = verbinden([(e[2], e[3]) for e in evi_e])
     ys, xs = np.nonzero(a * 255 > 60); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     cell = max((x1 - x0) / w, (y1 - y0) / h, cell0); ox = (x0 + x1) / 2 - w * cell / 2; oy = y1 - h * cell
@@ -113,15 +127,17 @@ def arbeit(pose):
                 fassungen.append(sprite(liste) if liste else (0, 0, 0, 0, b''))
             ebenen.append((ARTEN.index(art), fassungen))
         i = j
-    return pose, w, h, ebenen
+    return stufe, pose, w, h, ebenen
 
 def hexzeilen(daten):
     return '\n'.join('  ' + ','.join('0x%02x' % b for b in daten[i:i + 24]) + ',' for i in range(0, len(daten), 24))
 
 def main():
     nur = sys.argv[1:]
-    posen = [p for p in BILD if not nur or p in nur]
-    with Pool(min(4, os.cpu_count() or 1)) as pool: erg = pool.map(arbeit, posen)
+    stufen = [x for x in ('erwachsen', 'baby') if x in nur] or ['erwachsen', 'baby']
+    nur = [x for x in nur if x not in ('erwachsen', 'baby')]
+    auftraege = [(st, p) for st in stufen for p in (BILD if st == 'erwachsen' else BABY_POSEN) if not nur or p in nur]
+    with Pool(min(4, os.cpu_count() or 1)) as pool: erg = pool.map(arbeit, auftraege)
     out = ['// Kreuzungs-Bilder der erwachsenen Evi (erzeugt von tools/make-kreuzung.py, nicht von Hand aendern).',
            '// Jedes Bild ist in Ebenen zerlegt: feste Ebenen und Merkmal-Ebenen (Ohren, Schwanz, Krause, Gesichtsmuster), je Tamagotchi',
            '// eine Fassung (Nummer wie in merkmale.json: ' + ', '.join(f'{i} {t}' for i, t in enumerate(TAMAS)) + '). 4 Bit je Punkt, 15 = durchsichtig.',
@@ -131,8 +147,8 @@ def main():
            'struct KPose { const Bild* alt; uint8_t w, h, n; const KEbene* e; };',
            f'static const int KREUZ_TAMAS = {len(TAMAS)};   // Fassungen je Merkmal (0 = Evi)', '']
     tab = []
-    for pose, w, h, ebenen in erg:
-        pid = BILD[pose]; ez = []
+    for stufe, pose, w, h, ebenen in erg:
+        pid = BILD[pose] if stufe == 'erwachsen' else 'B_' + SS.BABY_ZUSTAND[pose]; ez = []
         for k, (art, fass) in enumerate(ebenen):
             sp = []
             for v, (x, y, sw, sh, d) in enumerate(fass):
@@ -143,7 +159,7 @@ def main():
             out.append(f'static const KSprite KS_{pid}_{k}[] = {{{", ".join(sp)}}};')
             ez.append(f'{{{art}, {len(fass)}, KS_{pid}_{k}}}')
         out.append(f'static const KEbene KE_{pid}[] = {{{", ".join(ez)}}};')
-        tab.append(f'  {{&ART_ERWACHSEN_{pid}, {w}, {h}, {len(ebenen)}, KE_{pid}}},')
+        tab.append(f'  {{&ART_{"ERWACHSEN" if stufe == "erwachsen" else "BABY"}_{pid.replace("B_", "")}, {w}, {h}, {len(ebenen)}, KE_{pid}}},')
     out.append('static const KPose KREUZ_POSEN[] = {'); out += tab; out.append('};')
     out.append('static const int KREUZ_POSEN_ANZAHL = sizeof(KREUZ_POSEN) / sizeof(KREUZ_POSEN[0]);')
     out.append('// Merkmale der Figuren (Nummer wie BESUCH_NAME) fuer Ohren, Schwanz, Krause, Muster; 255 = hat keine eigenen Zeichnungen (Kind erbt dann vom anderen Elternteil)')
@@ -153,6 +169,6 @@ def main():
         if f is not None: fig[f] = '{' + ', '.join(str(i if MERKMALE[t][a] else 0) if a != 'muster-gesicht' else str(i if MERKMALE[t][a] else 0) for a in ARTEN) + '}'
     out.append('static const uint8_t KREUZ_FIGUR[20][4] = {' + ', '.join(fig) + '};')
     open(os.path.join(REPO, 'software/schritt-10/evi-handy/kreuzung.h'), 'w', encoding='utf-8').write('\n'.join(out) + '\n')
-    print('geschrieben:', sum(len(e[3]) for e in erg), 'Posen')
+    print('geschrieben:', len(erg), 'Posen')
 
 if __name__ == '__main__': main()

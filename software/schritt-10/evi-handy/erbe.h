@@ -1,7 +1,8 @@
 // Erbe (30.11.2026, nur Waveshare): Ohren, Schwanz, Krause und Gesichtsmuster des jetzigen Tamagotchis.
 // Evi hat überall Fassung 0. Schlüpft ein Baby von Evi und einer Figur mit eigenen Zeichnungen (Funke), erbt es jedes Merkmal
 // zufällig von einem Elternteil. Die erwachsene Gestalt wird daraus zusammengesetzt (grau.h, kreuzung.h aus tools/make-kreuzung.py).
-// Baby und Teenager bleiben, wie sie sind; erst die Erwachsenen zeigen die Mischung.
+// Seit 1.12.2026 zeigen Baby und Erwachsene die Mischung (kreuzung.h hat beide Stufen); der Teenager bleibt Evi, bis seine Teile da sind.
+// Das Erbe wird einmal beim Schlüpfen ausgewürfelt, im EEPROM gespeichert und gilt dann für das ganze Leben dieses Tamagotchis.
 #pragma once
 #include "kreuzung.h"
 

@@ -68,6 +68,16 @@ def groessen_aus_spiel():
                 g[m.group(1)] = (int(m.group(2)), int(m.group(3)))
     return g
 
+BABY_ZUSTAND = {'ruhe': 'BASE', 'gluecklich': 'GLUECKLICH', 'hungrig': 'HUNGRIG', 'traurig': 'TRAURIG', 'muede': 'MUEDE', 'krank': 'KRANK',
+                'schmutzig': 'SCHMUTZIG', 'schlafend': 'SCHLAFEND', 'beleidigt': 'BELEIDIGT', 'denken': 'DENKEN', 'drehen': 'DREHEN',
+                'fenster': 'FENSTER', 'gaehnen': 'GAEHNEN', 'huepfen': 'HUEPFEN', 'laufen': 'LAUFEN', 'singen': 'SINGEN', 'staunen': 'STAUNEN',
+                'laufen-muede': 'LAUFEN', 'garten-schnuppern': 'SCHNUPPERN', 'garten-untersuchen': 'UNTERSUCHEN', 'garten-zeigen': 'ZEIGEN'}
+
+def baby_extra(name):
+    """Zusatzangaben fuer z.bauen beim Baby (Baby-Vorgaben gehen vor den Erwachsenen-Vorgaben)."""
+    ex = dict(koerper_zu=False); rez = REZEPTE[name]; ex.update(rez[5] if len(rez) > 5 else {}); ex.update(BABY_SONDER.get(name, {}))
+    return ex
+
 def main_baby(nur):
     global AUS
     z.W = os.path.join(REPO, 'entwuerfe/evi/zeichnen/baby')
@@ -82,8 +92,8 @@ def main_baby(nur):
         k = ('GA_BABY_' if name.startswith('garten-') else 'ART_BABY_') + zust[name]
         return gr[k]
     def bau(name):
-        ge, oh, sw, ko, pf, *extra = REZEPTE[name]
-        ex = dict(koerper_zu=False); ex.update(extra[0] if extra else {}); ex.update(BABY_SONDER.get(name, {}))   # Baby-Vorgaben gehen vor den Erwachsenen-Vorgaben
+        ge, oh, sw, ko, pf, *_ = REZEPTE[name]
+        ex = baby_extra(name)
         return z.bauen('gesicht-' + ge if ge else None, oh, sw, koerper=ko, pfoten=pf, **ex)
     g0, a0 = bau('gluecklich')
     w0, h0 = groesse('gluecklich')
