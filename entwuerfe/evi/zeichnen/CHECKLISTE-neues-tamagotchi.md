@@ -39,3 +39,6 @@ Dateiname: `<teil>-<name>.png` in den Ordner `<altersstufe>/<teil>/<ansicht>/` (
 ## Mindestmenge pro neuem Tamagotchi
 Ohren 2 + Schwanz 7 + Muster 2 = **11 Dateien** je Altersstufe. Jede Muster-Variante des Schwanzes: +7.
 Kreuzungen brauchen **keine neuen Zeichnungen**: Sie mischen die vorhandenen Teile der Eltern. Nur ein neues Merkmal wird gezeichnet.
+
+## Danach (für mich, nicht für dich)
+Eintrag in `erwachsen/merkmale.json` ergänzen (Ohr, Schwanz, Krause, Gesichtsmuster) und `python3 software/schritt-10/tools/make-kreuzung.py` laufen lassen. Dann erben die Kinder die Merkmale im Spiel. Dateinamen wie oben (`ohr-<name>`, `schwanz-<name>…`, `krause-<name>`, `muster-<name>-gesicht`), dann findet das Programm alles von selbst.

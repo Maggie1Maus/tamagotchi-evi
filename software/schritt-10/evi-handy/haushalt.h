@@ -36,6 +36,8 @@ struct HaushaltStand {
 };
 static_assert(HAUSHALT_ADRESSE + sizeof(HaushaltStand) <= ZIMMER_ADRESSE, "Haushalt überschneidet das Zimmer");
 static_assert(STAMM_ADRESSE + sizeof(StammStand) <= HAUSHALT_ADRESSE, "Haushalt überschneidet den Stammbaum");
+static_assert(HAUSHALT_ADRESSE + sizeof(HaushaltStand) <= ERBE_ADRESSE, "Haushalt überschneidet das Erbe");
+static_assert(ERBE_ADRESSE + sizeof(ErbeStand) <= ZIMMER_ADRESSE, "Erbe überschneidet das Zimmer");
 HaushaltStand haushalt;   // ohne Partner (255), bis haushaltLaden gelesen hat
 bool haushaltGeaendert = false;
 

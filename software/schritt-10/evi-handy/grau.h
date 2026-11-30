@@ -6,8 +6,41 @@
 #include "evigrau.h"
 #include "spielgrau.h"
 
+// Kreuzungen (erbe.h, kreuzung.h): Das Bild der erwachsenen Evi wird aus Ebenen zusammengesetzt, sobald das Tamagotchi Merkmale
+// von einer anderen Figur geerbt hat. Fassung 0 jeder Ebene ist Evi. Ergebnis in einem Zwischenspeicher gleicher Größe wie das Bild.
+static uint8_t kreuzPuffer[8192];
+static const KPose* kreuzPoseFinden(const Bild& b) {
+  for (int i = 0; i < KREUZ_POSEN_ANZAHL; i++) if (KREUZ_POSEN[i].alt == &b) return &KREUZ_POSEN[i];
+  return nullptr;
+}
+static const uint8_t* kreuzBauen(const KPose& p, const uint8_t gen[4]) {
+  static const KPose* letztePose = nullptr;
+  static uint8_t letzteGen[4] = {255, 255, 255, 255};
+  if (letztePose == &p && !memcmp(letzteGen, gen, 4)) return kreuzPuffer;
+  const int n = (p.w * p.h + 1) / 2;
+  memset(kreuzPuffer, 0xFF, n);
+  for (int k = 0; k < p.n; k++) {
+    const KEbene& e = p.e[k];
+    int v = e.art < 0 ? 0 : gen[e.art];
+    if (v >= e.anz) v = 0;
+    const KSprite& s = e.v[v];
+    if (!s.d) continue;
+    for (int y = 0; y < s.h; y++)
+      for (int x = 0; x < s.w; x++) {
+        const uint8_t st = (((y * s.w + x) & 1) ? (s.d[(y * s.w + x) >> 1] & 15) : (s.d[(y * s.w + x) >> 1] >> 4));
+        if (st == 15) continue;
+        const int i = (s.y + y) * p.w + s.x + x;
+        uint8_t& by = kreuzPuffer[i >> 1];
+        by = (i & 1) ? ((by & 0xF0) | st) : ((by & 0x0F) | (st << 4));
+      }
+  }
+  letztePose = &p; memcpy(letzteGen, gen, 4);
+  return kreuzPuffer;
+}
+
 // Graustufen-Daten zu einem Bild oder nullptr
 static const uint8_t* grauDaten(const Bild& b) {
+  if (erbeGemischt()) if (const KPose* kp = kreuzPoseFinden(b)) return kreuzBauen(*kp, erbe.gen);
   static const Bild* letzte = nullptr;
   static const uint8_t* letzteDaten = nullptr;
   if (&b == letzte) return letzteDaten;

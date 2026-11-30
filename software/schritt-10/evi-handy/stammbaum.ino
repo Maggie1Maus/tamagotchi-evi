@@ -97,6 +97,7 @@ void stammEintragenKern(const Tier& alt, ms_t gelebt, ms_t jetzt, int neuerElter
     code = elter == 255 ? 255 : besuchNameCode(elter, alt);
   }
   stamm.elternAktuell = (uint8_t)elter;
+  erbeVererben(elter);                       // Ohren, Schwanz, Krause, Muster vom Tamagotchi davor oder von der anderen Figur (erbe.h)
   stamm.elternNameAktuell = code;
   stamm.geschlechtAktuell = 0;               // das Baby bekommt sein Geschlecht beim Benennen
   stammGeaendert = true;
