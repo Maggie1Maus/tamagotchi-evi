@@ -32,7 +32,9 @@ HALTUNGEN = {
 BABY_AUSRICHTUNG = {
     'laufen': dict(schiebe=(-90, 20)),
     'schlafend': dict(schiebe=(-95, 125)),
-    'schnueffeln': dict(schiebe=(-130, 255), krause_punkt=(890, 1110)),
+    # 45 Pixel nach links und 100 nach unten auf der 720er Baby-Vorlage.
+    'schnueffeln': dict(schiebe=(-128, 284), krause_punkt=(890, 1110),
+                       ohr_ansicht='schnueffeln', rang={'ohr': 1}),
 }
 TYPEN = ['koepfe', 'koerper', 'ohren', 'schwaenze', 'halsschmuck', 'kopfschmuck', 'pfoten', 'gesichter', 'muster', 'zubehoer']
 SLOT_RANG = {'schwanz': 0, 'ohr': 1, 'koerper': 2, 'muster-koerper': 3, 'kopf': 4, 'muster-gesicht': 5, 'halsschmuck': 6, 'gesicht': 7}
@@ -131,7 +133,9 @@ def bake(stufe, haltung, cfg):
         if dK is not None: z.schatten(kb, dK, 26, 45, 1)
         add('koerper', n, kb.g, kb.a, 'koerper')
     for n in L['ohren']:
-        pfad = PF('ohren', n)
+        ohr_ansicht = cfg.get('ohr_ansicht')
+        ausgerichtet = ohr_ansicht and os.path.isfile(PF('ohren', n, ohr_ansicht))
+        pfad = PF('ohren', n, ohr_ansicht if ausgerichtet else None)
         if cfg.get('umriss'): pfad = z.nur_umriss(pfad)
         lo, ao = z.lesen(pfad); cols = np.nonzero(ao > 60)[1]
         beide = len(cols) and cols.min() < axis - 60 and cols.max() > axis + 60
@@ -141,7 +145,9 @@ def bake(stufe, haltung, cfg):
         if not beide:
             g0 = np.zeros((N, N), np.float32); a0 = np.zeros((N, N), np.float32)
             g0, a0 = z.drauf(g0, a0, oh); g, a = z.drauf(g0, a0, oh, True, axis)
-        oh2 = z.Ebene(); oh2.g, oh2.a = g, a; mv(oh2)
+        oh2 = z.Ebene(); oh2.g, oh2.a = g, a
+        if not ausgerichtet:
+            mv(oh2)
         add('ohr', n, oh2.g, oh2.a, 'ohr')
     for n in L['schwaenze']:
         sw = z.bauen_ebene(PF('schwaenze', n, sv), 4, lambda rk: fell if rk != 1 else (255. if ('buschel' in n or 'funke' in n) else fell))

@@ -1,0 +1,9 @@
+# Funke in der Baby-Stufe mit Evis Kopf, Körper und Gesicht
+ansicht = frontal
+schwanz = schwaenze/frontal/schwanz-funke.png
+ohr = ohren/frontal/ohr-funke.png
+koerper = koerper/frontal/koerper-sitzend.png
+kopf = koepfe/frontal/kopf-rund.png
+halsschmuck = halsschmuck/frontal/krause-funke.png
+muster-gesicht = muster/frontal/muster-funke-gesicht.png
+gesicht = gesichter/frontal/gesicht-gluecklich.png
