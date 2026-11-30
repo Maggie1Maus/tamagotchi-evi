@@ -1,5 +1,12 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Neue buschige Ohren, Thermometer, Schmutzflecken, Hüpfen (30. November 2026, abends)
+
+- **Neue Ohren** `ohren/frontal/ohr-buschel.png` (beide Ohren in einer Datei, vorher ein einzelnes gespiegeltes). Die alte Einzel-Datei liegt in `archiv/entwuerfe/evi/zeichnen/erwachsen/ohren/frontal/`. Alle Bilder mit aufrechten Ohren (glücklich, staunen, denken, ruhe, garten-zeigen, fenster, hüpfen, laufen, Schnüffeln) sind neu gebaut. **Hängende Ohren** (`ohr-buschel-haengend`, für müde/traurig/krank …) sind noch die alten. Offen: ob die Nutzerin dafür neue zeichnet.
+- **Schnüffeln:** Die Ohren liegen jetzt **vor dem Kopf** (`ohr_vor_koerper=True`) an ihrer ursprünglichen Stelle; die Verschiebung des rechten Ohrs ist wieder weg (`schiebe={'ohr_rechts':…}` bleibt als Werkzeug). Unter dem Kinn keine Krause mehr (weißer Fleck an der Nase weg).
+- **krank** hat das Thermometer (`zubehoer/frontal/thermometer.png`, Parameter `zubehoer=[...]`), **müde bleibt ohne** Thermometer. **schmutzig** hat die Schmutzflecken am Körper (`muster/frontal/muster-schmutz-koerper.png`). Stinklinien brauchen wir erstmal nicht.
+- **hüpfen** aus den hochgeladenen Teilen (`koerper-huepfen`, `schwanz-buschel-huepfen`, `schwanz-duenn-flecken-huepfen`) gebaut. Am Board nichts davon angesehen.
+
 ## Schnüffeln im Park, Krause immer weiß (30. November 2026)
 
 - **Schnüffeln eingebaut:** Die Nutzerin hat Körper (mit Gesicht), Krause und Schwänze (buschig, dünn, dünn-fleckig) für Schnüffeln hochgeladen (`koerper/schnueffeln/`, `halsschmuck/schnueffeln/`, `schwaenze/schnueffeln/`). Ohren: die normalen von vorn, hinter dem Kopf (nicht gezeichnet, keine Ohr-Datei für Schnüffeln). `garten-schnuppern` und **`garten-untersuchen` sind jetzt dasselbe Bild** (Wunsch: erstmal nur Schnüffeln). Der **Park** braucht diese Bilder auch bei pausiertem Garten (`PARK_EVI`): `make-park-grau.py` liest Evis neue Bilder aus `graustufen-neu/` zuerst, sonst aus der ZIP.

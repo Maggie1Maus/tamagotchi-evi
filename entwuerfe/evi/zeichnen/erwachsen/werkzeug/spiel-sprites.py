@@ -18,13 +18,13 @@ OB, OH = 'ohr-buschel', 'ohr-buschel-haengend'
 SB, SG = 'schwanz-buschel', 'schwanz-buschel-gesenkt'
 K, KP, KV = 'koerper-sitzend', 'koerper-sitzend-ohne-pfote-links', 'koerper-sitzend-ohne-vorderpfoten'
 LAUF = dict(ansichten={'koerper': 'seite', 'schwanz': 'seite'}, schiebe={'kopf': (28, 0)}, koerper_zu=False)
-SCHN = dict(ansicht='schnueffeln', ansichten={'ohr': 'frontal'}, kopf=None, krause_ohne_kopf=(900, 950), koerper_zu=False)
+SCHN = dict(ansicht='schnueffeln', ansichten={'ohr': 'frontal'}, ohr_vor_koerper=True, kopf=None, krause_ohne_kopf=(900, 950), koerper_zu=False)
 # Bild: (Gesicht, Ohren, Schwanz, Koerper, Pfoten). Thermometer und Schmutzflecken fehlen noch.
 REZEPTE = {
     'ruhe': ('neutral', OB, SB, K, None), 'gluecklich': ('gluecklich', OB, SB, K, None), 'staunen': ('staunen', OB, SB, K, None),
     'singen': ('singen', OH, SB, K, None), 'traurig': ('traurig', OH, SG, K, None),
-    'muede': ('krank', OH, SG, K, None), 'krank': ('krank', OH, SG, K, None),
-    'schmutzig': ('schmutzig', OH, SG, K, None),
+    'muede': ('krank', OH, SG, K, None), 'krank': ('krank', OH, SG, K, None, dict(zubehoer=['thermometer'])),
+    'schmutzig': ('schmutzig', OH, SG, K, None, dict(muster_koerper='muster-schmutz-koerper')),
     'hungrig': ('hungrig', OH, SG, KP, 'pfote-finger'), 'denken': ('denken', OB, SB, KP, 'pfote-finger'),
     'gaehnen': ('gaehnen', OH, SB, KP, 'pfote-gesicht'),
     'beleidigt': ('beleidigt', OH, SG, KV, 'arme-verschraenkt__aufkoerper'),
@@ -40,6 +40,7 @@ REZEPTE = {
     # garten-untersuchen ist dasselbe Bild (Wunsch der Nutzerin 30.11.: erstmal nur die Schnueffel-Haltung).
     'garten-schnuppern': (None, OB, SB, 'koerper-schnueffeln', None, SCHN),
     'garten-untersuchen': (None, OB, SB, 'koerper-schnueffeln', None, SCHN),
+    'huepfen': ('gluecklich', OB, 'schwanz-buschel-huepfen', 'koerper-huepfen', None),
     # laufen: Koerper und Schwanz von der Seite, Kopf/Gesicht/Ohren/Krause von vorn und per Posen-Vorgabe geschoben
     # (posen/evi-laufen-seite.txt). laufen = froehlich mit offenem Mund (nur die ersten Sekunden), laufen-muede = danach.
     'laufen': ('gluecklich', OB, 'schwanz-buschel-laufen', 'koerper-laufen', None, LAUF),

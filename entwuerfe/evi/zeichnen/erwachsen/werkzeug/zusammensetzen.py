@@ -120,7 +120,7 @@ def muster_ebene(f):
 
 def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', hals='krause-evi',
           muster_koerper=None, muster_gesicht=None, kopfschmuck=None, pfoten=None, ansicht='frontal', fell=FELL, ausgabe=None,
-          ansichten=None, schiebe=None, koerper_zu=True, ohr_umriss=False, ohr_vor_koerper=False, hals_hinter_koerper=False, krause_ohne_kopf=None):
+          ansichten=None, schiebe=None, koerper_zu=True, ohr_umriss=False, ohr_vor_koerper=False, hals_hinter_koerper=False, krause_ohne_kopf=None, zubehoer=None):
     """Alle Angaben sind Dateinamen ohne .png. Gibt (grau, alpha) zurueck, speichert RGBA wenn ausgabe gesetzt."""
     # ansichten: {'koerper': 'seite', 'schwanz': 'seite'} = Teile aus anderer Ansicht als `ansicht`.
     # schiebe: {'kopf': (dx, dy)} schiebt Kopf samt Gesicht, Ohren, Halsschmuck, Kopfschmuck (Posen-Vorgabe,
@@ -159,6 +159,15 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
                 kopf_maske |= dil(m, 10)
         for f in ('g', 'a'): getattr(kr, f)[kopf_maske] = 0
         for f in ('line', 'shad', 'cover'): getattr(kr, f)[kopf_maske] = False
+        kinn = np.zeros_like(kopf_maske); kinn[yk.max() - 60:, xk.min() + 90:xk.max() - 90] = True     # unter dem Kinn keine Krause
+        for f in ('g', 'a'): getattr(kr, f)[kinn] = 0
+        for f in ('line', 'shad', 'cover'): getattr(kr, f)[kinn] = False
+        cl, cn = ndi.label(kr.cover)                              # winzige Krause-Reste im Gesicht (z. B. unter der Nase) entfernen
+        for i in range(1, cn + 1):
+            m = cl == i
+            if m.sum() < 2500 and xk.min() < np.nonzero(m)[1].mean() < xk.max():
+                for f in ('g', 'a'): getattr(kr, f)[m] = 0
+                for f in ('line', 'shad', 'cover'): getattr(kr, f)[m] = False
     ys, xs = np.nonzero(kp.cover if kopf else kb.cover)
     cx, cy, R = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min()) / 2
     axis = int(round(cx))
@@ -186,7 +195,15 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     # liegt das Teil ganz vorn bzw. ganz hinten, egal was sonst die Regel waere.
     schwanz_vorn = ansichten.get('schwanz', ansicht) == 'hinten'     # Rueckansicht: Schwanz liegt vor dem Koerper
     teile = [] if schwanz_vorn else [('schwanz', schwanz, sw, False)]
+    ohr_getrennt = None
+    if ohr and beide and ('ohr_rechts' in schiebe or 'ohr_links' in schiebe):     # jedes Ohr einzeln verschieben (z. B. Schnueffeln)
+        links, rechts = Ebene(), Ebene()
+        for f in ('g', 'a', 'line', 'shad', 'cover'):
+            for ziel, seite in ((links, slice(0, axis)), (rechts, slice(axis, N))):
+                arr = np.zeros_like(getattr(oh, f)); arr[:, seite] = getattr(oh, f)[:, seite]; setattr(ziel, f, arr)
+        ohr_getrennt = (bewege(links, *schiebe.get('ohr_links', (0, 0))), bewege(rechts, *schiebe.get('ohr_rechts', (0, 0))))
     ohren_teile = [] if not ohr else [('ohr', ohr, oh, False)] + ([] if beide else [('ohr', ohr, oh, True)])
+    if ohr_getrennt: ohren_teile = [('ohr', ohr, ohr_getrennt[0], False), ('ohr', ohr, ohr_getrennt[1], False)]
     if not ohr_vor_koerper: teile += ohren_teile           # sonst: Ohren liegen ueber dem Koerper, unter dem Kopf (z. B. schlafend)
     if hals_hinter_koerper: teile.append(('hals', hals, kr, False))      # Schnueffeln: Krause ragt hinter dem Koerper hervor
     teile.append(('koerper', koerper, kb, False))
@@ -211,6 +228,9 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
         pf = bauen_ebene(P('pfoten', ansicht, pfoten), 4, lambda rk: fell)
         rand_(pf, 16, 20)
         teile.append(('pfoten', pfoten, pf, False))
+    for zn in (zubehoer or []):                                  # Zubehoer (Thermometer ...): ganz oben
+        zb = bauen_ebene(P('zubehoer', ansicht, zn), 3, lambda rk: 255., fell=fell); rand_(zb, 12, 14)
+        teile.append(('zubehoer', zn, zb, False))
     hinten = [t for t in teile if t[1].endswith('__hinten')]
     vorne = [t for t in teile if t[1].endswith('__vorne')]
     mitte = [t for t in teile if t not in hinten and t not in vorne]
