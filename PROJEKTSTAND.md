@@ -10,6 +10,8 @@
 
 ## Bildaufträge für Baby- und Kind-Bausteine (30. November 2026)
 
+- **Baby-Bausteine da (30.11., Nutzerin):** alle 40 Teile liegen unter `entwuerfe/evi/zeichnen/baby/`, alle 720 × 720 auf derselben Leinwand wie die Graustufen-Referenz (`baby/vorlagen/evi-baby-gluecklich-graustufen.png`, Referenz sind die Graustufen-Evis, nicht die Schwarz-Weiß-Bilder). Probe-Zusammenbau in 9 Haltungen: sitzend, hüpfen, schlafend, hungrig, beleidigt passen. **Offen:** Schnüffeln (Ohren müssen ~100 Pixel nach unten, der Kopf liegt dort tiefer), Thermometer ist klein/unklar am Mund, Laufen evtl. Kopf leicht schieben. Teenager-Teile noch nicht da.
+
 - Die [Bildaufträge](entwuerfe/evi/zeichnen/BILDAUFTRAEGE-baby-kind-bausteine.md) definieren 40 Einzelteile je Altersstufe für Baby und Kind (Teenager).
 - **Baby-Bausatz:** Die 40 Bausteine einschließlich des optionalen Sprenkelmusters liegen unter `entwuerfe/evi/zeichnen/baby/`. Die schwarz-weißen PNGs verwenden das gemeinsame 720 × 720-Pixel-Raster der Graustufen-Vorlage. Im [Baukasten](entwuerfe/evi/zeichnen/generator/index.html) gibt es dafür sechs Haltungen, zwölf Gesichter und das Thermometer als Zubehör.
 
