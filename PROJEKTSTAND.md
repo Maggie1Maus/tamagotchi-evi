@@ -1,5 +1,11 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Funke im Generator, buschiger Schlafschwanz (30. November 2026, nachts)
+
+- **Funke** (erwachsen, Teile von der Nutzerin): `ohren/frontal/ohr-funke(-haengend)`, `halsschmuck/frontal/krause-funke`, `muster/frontal/muster-funke-gesicht` (Backenblitze), Schwanz in 7 Haltungen (`schwanz-funke` sitzend, `-gesenkt`, `-huepfen` frontal; `-laufen`, `-schlafend` seite; `hinten/` und `schnueffeln/schwanz-funke`). Rezept `posen/funke-sitzen-frontal.txt`. Generator neu gebaut (`generator/index.html`; Funke erscheint als Tamagotchi in der Frontalansicht; hüpfen-Schwänze zählen wie gesenkt als Zustand und stehen nicht in der Auswahl). Schwänze mit „funke“ im Namen bekommen wie „buschel“ die helle Spitze.
+- **Evis buschiger Schlafschwanz** (`schwaenze/seite/schwanz-buschel-schlafend.png`) ist da; der schmale heißt jetzt `schwanz-duenn-schlafend`. Evis `schlafend`-Bild mit dem buschigen Schwanz neu gebaut, `evigrau.h` neu.
+- Funke gibt es bisher nur im Generator, nicht im Spiel.
+
 ## Neue buschige Ohren, Thermometer, Schmutzflecken, Hüpfen (30. November 2026, abends)
 
 - **Neue Ohren** `ohren/frontal/ohr-buschel.png` (beide Ohren in einer Datei, vorher ein einzelnes gespiegeltes). Die alte Einzel-Datei liegt in `archiv/entwuerfe/evi/zeichnen/erwachsen/ohren/frontal/`. Alle Bilder mit aufrechten Ohren (glücklich, staunen, denken, ruhe, garten-zeigen, fenster, hüpfen, laufen, Schnüffeln) sind neu gebaut. **Hängende Ohren** (`ohr-buschel-haengend`, für müde/traurig/krank …) sind noch die alten. Offen: ob die Nutzerin dafür neue zeichnet.

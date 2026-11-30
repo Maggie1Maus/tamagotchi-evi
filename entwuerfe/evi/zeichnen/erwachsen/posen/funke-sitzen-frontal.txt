@@ -1,0 +1,12 @@
+# Pose: Funke sitzt und schaut nach vorn (Reihenfolge = von hinten nach vorn)
+# Funke = Evis Kopf, Koerper und Gesicht, dazu eigene kleine spitze Ohren, getupfter Schwanz, eigene Krause und Backenblitze.
+# Hinweis: ohr-funke*.png enthaelt beide Ohren (links und rechts gezeichnet), nicht spiegeln.
+# Weitere Haltungen von Funke (Dateien vorhanden): schwanz-funke-gesenkt, -huepfen (frontal), -laufen, -schlafend (seite), schwaenze/hinten und schnueffeln.
+ansicht   = frontal
+schwanz   = schwaenze/frontal/schwanz-funke.png
+ohr       = ohren/frontal/ohr-funke.png
+koerper   = koerper/frontal/koerper-sitzend.png
+kopf      = koepfe/frontal/kopf-rund.png
+muster-gesicht = muster/frontal/muster-funke-gesicht.png
+halsschmuck = halsschmuck/frontal/krause-funke.png
+gesicht   = gesichter/frontal/gesicht-neutral.png

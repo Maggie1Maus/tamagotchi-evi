@@ -130,7 +130,7 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     kdx, kdy = schiebe.get('kopf', (0, 0))
     mv = lambda l, k: bewege(l, kdx + schiebe.get(k, (0, 0))[0], kdy + schiebe.get(k, (0, 0))[1])
     kopfton = fell + 17
-    sw = bauen_ebene(P('schwaenze', ansicht, schwanz), 4, lambda rk: fell if rk != 1 else (255. if 'buschel' in schwanz else fell), fell=fell)
+    sw = bauen_ebene(P('schwaenze', ansicht, schwanz), 4, lambda rk: fell if rk != 1 else (255. if ('buschel' in schwanz or 'funke' in schwanz) else fell), fell=fell)
     # kopf=None / ohr=None: Kopf (mit Gesicht) steckt schon im Koerper bzw. es gibt keine Ohren (Schnueffeln)
     ohr_pfad = P('ohren', ansicht, ohr) if ohr else None
     if ohr and (ansichten.get('ohr', ansicht) == 'hinten' or ohr_umriss):   # Rueckansicht: nur Aussenumriss

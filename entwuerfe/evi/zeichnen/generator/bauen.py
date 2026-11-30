@@ -66,7 +66,7 @@ def bake(stufe, ansicht):
     dB = z.dt(kb0.cover)
     teile = []; boxen = []; kombi = set()
     def add(typ, name, g, a, slot, mitUmriss=True):
-        teil = dict(typ=typ, name=name.split('__')[0], zustand=bool(re.search(r'-(haengend|gesenkt)(__|$)', name)), datei=name, slot=slot, bild=klein(g, a),
+        teil = dict(typ=typ, name=name.split('__')[0], zustand=bool(re.search(r'-(haengend|gesenkt|huepfen)(__|$)', name)), datei=name, slot=slot, bild=klein(g, a),
                     schicht='vorne' if name.endswith('__vorne') else ('hinten' if name.endswith('__hinten') else ('aufkoerper' if name.endswith('__aufkoerper') else 'mitte')))
         teile.append(teil)
         if mitUmriss:
@@ -93,7 +93,7 @@ def bake(stufe, ansicht):
             g0, a0 = z.drauf(g0, a0, oh); g, a = z.drauf(g0, a0, oh, True, axis)
         add('ohr', n, g, a, 'ohr')
     for n in L['schwaenze']:
-        sw = z.bauen_ebene(P('schwaenze', n), 4, lambda rk: fell if rk != 1 else (255. if 'buschel' in n else fell))
+        sw = z.bauen_ebene(P('schwaenze', n), 4, lambda rk: fell if rk != 1 else (255. if ('buschel' in n or 'funke' in n) else fell))
         z.rand_(sw, 18, 30); z.schatten(sw, dB, 30, 75, 0.2)
         add('schwanz', n, sw.g, sw.a, 'schwanz')
     for n in L['halsschmuck']:
