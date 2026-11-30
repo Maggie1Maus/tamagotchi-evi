@@ -10,6 +10,8 @@
 
 ## Bildaufträge für Baby- und Kind-Bausteine (30. November 2026)
 
+- **Funke-Bausteine für Baby/Kind:** `entwuerfe/evi/zeichnen/BILDAUFTRAEGE-funke-baby-kind-bausteine.md` – nur **11 Teile je Stufe** (Ohren 2, Krause 1, Backenblitze 1, Schwanz 7); Kopf, Körper, Gesichter, Pfoten bleiben Evis. Jedes Teil bekommt das passende Evi-Teil als Maß für die Ansatzstellen, damit Kreuzungen passen. Kind erst, wenn die Evi-Kind-Teile da sind.
+
 - **Baby-Bausteine da (30.11., Nutzerin):** alle 40 Teile liegen unter `entwuerfe/evi/zeichnen/baby/`, alle 720 × 720 auf derselben Leinwand wie die Graustufen-Referenz (`baby/vorlagen/evi-baby-gluecklich-graustufen.png`, Referenz sind die Graustufen-Evis, nicht die Schwarz-Weiß-Bilder). Probe-Zusammenbau in 9 Haltungen: sitzend, hüpfen, schlafend, hungrig, beleidigt passen. **Schnüffeln:** Ohren um 100 Pixel nach unten und 45 Pixel nach links geschoben, als eigene Datei `baby/ohren/schnueffeln/ohr-buschel.png` abgelegt; sie liegen **hinter** dem Kopf (davor sähe man das Innenohr durch den Kopf). Thermometer und Laufen hat die Nutzerin so abgenommen. Teenager-Teile noch nicht da.
 
 - Die [Bildaufträge](entwuerfe/evi/zeichnen/BILDAUFTRAEGE-baby-kind-bausteine.md) definieren 40 Einzelteile je Altersstufe für Baby und Kind (Teenager).
