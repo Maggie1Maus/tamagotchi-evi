@@ -120,7 +120,7 @@ def muster_ebene(f):
 
 def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', hals='krause-evi',
           muster_koerper=None, muster_gesicht=None, kopfschmuck=None, pfoten=None, ansicht='frontal', fell=FELL, ausgabe=None,
-          ansichten=None, schiebe=None, koerper_zu=True, ohr_umriss=False):
+          ansichten=None, schiebe=None, koerper_zu=True, ohr_umriss=False, ohr_vor_koerper=False):
     """Alle Angaben sind Dateinamen ohne .png. Gibt (grau, alpha) zurueck, speichert RGBA wenn ausgabe gesetzt."""
     # ansichten: {'koerper': 'seite', 'schwanz': 'seite'} = Teile aus anderer Ansicht als `ansicht`.
     # schiebe: {'kopf': (dx, dy)} schiebt Kopf samt Gesicht, Ohren, Halsschmuck, Kopfschmuck (Posen-Vorgabe,
@@ -165,9 +165,10 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     # liegt das Teil ganz vorn bzw. ganz hinten, egal was sonst die Regel waere.
     schwanz_vorn = ansichten.get('schwanz', ansicht) == 'hinten'     # Rueckansicht: Schwanz liegt vor dem Koerper
     teile = [] if schwanz_vorn else [('schwanz', schwanz, sw, False)]
-    teile.append(('ohr', ohr, oh, False))
-    if not beide: teile.append(('ohr', ohr, oh, True))
+    ohren_teile = [('ohr', ohr, oh, False)] + ([] if beide else [('ohr', ohr, oh, True)])
+    if not ohr_vor_koerper: teile += ohren_teile           # sonst: Ohren liegen ueber dem Koerper, unter dem Kopf (z. B. schlafend)
     teile.append(('koerper', koerper, kb, False))
+    if ohr_vor_koerper: teile += ohren_teile
     if schwanz_vorn: teile.append(('schwanz', schwanz, sw, False))
     if muster_koerper:
         m = muster_ebene(P('muster', ansicht, muster_koerper)); m.a = m.a * (kb.cover | (kb.a > 0))

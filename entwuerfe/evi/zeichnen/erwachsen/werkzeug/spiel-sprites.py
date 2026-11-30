@@ -31,7 +31,7 @@ REZEPTE = {
     'drehen': ('gluecklich', OB, SB, K, None),   # Evi dreht sich nur (das Spiel spiegelt sie), kein eigener Koerper noetig
     # schlafend: Koerper und Schwanz liegend (seite/), Kopf mit Schlafgesicht und haengende Ohren von vorn, nicht geschoben
     'schlafend': ('schlafend', OH, 'schwanz-schlafend', 'koerper-schlafend', None,
-                  dict(ansichten={'koerper': 'seite', 'schwanz': 'seite'}, koerper_zu=False)),
+                  dict(ansichten={'koerper': 'seite', 'schwanz': 'seite'}, koerper_zu=False, ohr_vor_koerper=True)),
     # fenster: Rueckansicht; Kopf und Ohren (nur Umriss, innen gefuellt) von vorn, kein Gesicht
     'fenster': (None, OB, SB, 'koerper-sitzend', None,
                 dict(ansicht='hinten', ansichten={'kopf': 'frontal', 'ohr': 'frontal'}, ohr_umriss=True)),
