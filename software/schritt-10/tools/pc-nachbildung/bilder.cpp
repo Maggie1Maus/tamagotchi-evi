@@ -61,16 +61,25 @@ void vorbereiten(int stunde, int minute, ms_t seitGeburt = 4 * TAG) {
 
 int main() {
   bildschirmStarten();
-  // Durch den Körper des laufenden Babys darf der dunkle Boden nicht durchscheinen,
-  // weder nach links noch gespiegelt nach rechts. Außerhalb der Figur bleibt der Grund sichtbar.
+  // Durch den Körper des laufenden Babys darf der Grund nicht durchscheinen, weder nach links noch gespiegelt
+  // nach rechts. Geprüft wird auf schwarzem und auf weißem Grund: Ist der Körper deckend, sehen beide Bilder an den
+  // Bauchpunkten gleich aus (die Graustufen-Punkte selbst dürfen gerastert sein). Außerhalb der Figur bleibt der Grund sichtbar.
   auto hell = [](int x, int y) { return (bild.bits()[y * 40 + x / 8] & (0x80 >> (x % 8))) != 0; };
   for (bool spiegeln : {false, true}) {
-    bild.fillScreen(0);
-    if (spiegeln) zeichneBildGespiegelt(ART_BABY_LAUFEN, 10, 10);
-    else zeichneBild(ART_BABY_LAUFEN, 10, 10);
-    for (auto p : {std::pair<int, int>{55, 60}, {65, 65}, {50, 75}, {60, 70}, {73, 67}})
-      PRUEFE(hell(10 + (spiegeln ? ART_BABY_LAUFEN.w - 1 - p.first : p.first), 10 + p.second), "Baby-Bauch deckend weiß");
-    PRUEFE(!hell(10 + (spiegeln ? ART_BABY_LAUFEN.w - 1 : 0), 99), "außerhalb des Babys transparent");
+    bool schwarz[5], weiss[5]; bool aussenSchwarz = false, aussenWeiss = false;
+    const std::pair<int, int> punkte[5] = {{55, 60}, {65, 65}, {50, 75}, {60, 70}, {73, 67}};
+    for (int grund = 0; grund < 2; grund++) {
+      bild.fillScreen(grund);
+      if (spiegeln) zeichneBildGespiegelt(ART_BABY_LAUFEN, 10, 10);
+      else zeichneBild(ART_BABY_LAUFEN, 10, 10);
+      for (int i = 0; i < 5; i++) {
+        bool h = hell(10 + (spiegeln ? ART_BABY_LAUFEN.w - 1 - punkte[i].first : punkte[i].first), 10 + punkte[i].second);
+        (grund ? weiss : schwarz)[i] = h;
+      }
+      (grund ? aussenWeiss : aussenSchwarz) = hell(10 + (spiegeln ? ART_BABY_LAUFEN.w - 1 : 0), 99);
+    }
+    for (int i = 0; i < 5; i++) PRUEFE(schwarz[i] == weiss[i], "Baby-Bauch deckend");
+    PRUEFE(!aussenSchwarz && aussenWeiss, "außerhalb des Babys transparent");
   }
   // ---------- Zimmer und Menü ----------
   vorbereiten(14, 0);

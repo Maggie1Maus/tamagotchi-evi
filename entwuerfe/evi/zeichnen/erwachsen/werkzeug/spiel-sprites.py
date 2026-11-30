@@ -5,7 +5,9 @@ Jedes Bild bekommt die Groesse des gleichnamigen alten Bildes im Spiel (Evi-Grau
 es ohne Aenderung nutzt. Massstab: wie die normale Evi (114 x 116), nur kleiner wenn die Figur sonst nicht
 in die alte Flaeche passt. Bilder, die hier fehlen (schlafend, drehen, fenster, huepfen, garten-schnuppern,
 garten-untersuchen), bleiben die alten aus der ZIP.
-Aufruf: python3 spiel-sprites.py   (dauert etwa 2 Minuten)"""
+Aufruf: python3 spiel-sprites.py   (dauert etwa 2 Minuten)
+Baby (Teile aus ../../baby/, 720er Raster): python3 spiel-sprites.py baby [bild ...]
+  schreibt nach graustufen-neu/Sprites/02-Baby/; die Groessen kommen aus den Spielbildern (assets.h, momente.h)."""
 import io, os, sys, zipfile, numpy as np
 from PIL import Image
 import zusammensetzen as z
@@ -47,8 +49,61 @@ REZEPTE = {
     'laufen-muede': ('krank', OH, 'schwanz-buschel-laufen', 'koerper-laufen', None, LAUF),
 }
 
+# Baby: gleiche Rezepte, aber Teile aus baby/ (Evis neue Bausteine). Besonderheiten:
+#  - kein Schieben beim Laufen, keine Naht zwischen den Vorderbeinen (koerper_zu=False, Koordinaten gelten nur fuer Erwachsene)
+#  - Schnueffeln: Ohren aus ohren/schnueffeln/ (schon verschoben), liegen hinter dem Kopf; Krause hinter dem Koerper (unsichtbar)
+BABY_LAUF = dict(ansichten={'koerper': 'seite', 'schwanz': 'seite'}, schiebe={}, koerper_zu=False)
+BABY_SCHN = dict(ansicht='schnueffeln', ansichten={'ohr': 'schnueffeln'}, kopf=None, hals_hinter_koerper=True, koerper_zu=False,
+                 ohr_vor_koerper=False, krause_ohne_kopf=None)
+BABY_SONDER = {'laufen': BABY_LAUF, 'laufen-muede': BABY_LAUF, 'garten-schnuppern': BABY_SCHN, 'garten-untersuchen': BABY_SCHN}
+
+def groessen_aus_spiel():
+    import re
+    g = {}
+    sk = os.path.join(REPO, 'software/schritt-10/evi-handy')
+    for datei in ('assets.h', 'momente.h', 'pausiert-garten/gartenbilder.h'):
+        pfad = os.path.join(sk, datei)
+        if os.path.exists(pfad):
+            for m in re.finditer(r'static const Bild (\w+) = \{(\d+), (\d+),', open(pfad, encoding='utf-8').read()):
+                g[m.group(1)] = (int(m.group(2)), int(m.group(3)))
+    return g
+
+def main_baby(nur):
+    global AUS
+    z.W = os.path.join(REPO, 'entwuerfe/evi/zeichnen/baby')
+    AUS = os.path.join(REPO, 'entwuerfe/evi/graustufen-neu/Sprites/02-Baby')
+    os.makedirs(AUS, exist_ok=True)
+    gr = groessen_aus_spiel()
+    zust = {'ruhe': 'BASE', 'gluecklich': 'GLUECKLICH', 'hungrig': 'HUNGRIG', 'traurig': 'TRAURIG', 'muede': 'MUEDE', 'krank': 'KRANK',
+            'schmutzig': 'SCHMUTZIG', 'schlafend': 'SCHLAFEND', 'beleidigt': 'BELEIDIGT', 'denken': 'DENKEN', 'drehen': 'DREHEN',
+            'fenster': 'FENSTER', 'gaehnen': 'GAEHNEN', 'huepfen': 'HUEPFEN', 'laufen': 'LAUFEN', 'singen': 'SINGEN', 'staunen': 'STAUNEN',
+            'laufen-muede': 'LAUFEN', 'garten-schnuppern': 'SCHNUPPERN', 'garten-untersuchen': 'UNTERSUCHEN', 'garten-zeigen': 'ZEIGEN'}
+    def groesse(name):
+        k = ('GA_BABY_' if name.startswith('garten-') else 'ART_BABY_') + zust[name]
+        return gr[k]
+    def bau(name):
+        ge, oh, sw, ko, pf, *extra = REZEPTE[name]
+        ex = dict(koerper_zu=False); ex.update(extra[0] if extra else {}); ex.update(BABY_SONDER.get(name, {}))   # Baby-Vorgaben gehen vor den Erwachsenen-Vorgaben
+        return z.bauen('gesicht-' + ge if ge else None, oh, sw, koerper=ko, pfoten=pf, **ex)
+    g0, a0 = bau('gluecklich')
+    w0, h0 = groesse('gluecklich')
+    ys, xs = np.nonzero(a0 * 255 > 60)
+    cell0 = max((xs.max() + 1 - xs.min()) / w0, (ys.max() + 1 - ys.min()) / h0)
+    for name in REZEPTE:
+        if nur and name not in nur: continue
+        if name == 'laufen-muede': continue          # gibt es nur fuer Erwachsene (Spiel: laufBild())
+        g, a = bau(name)
+        w, h = groesse(name)
+        ys, xs = np.nonzero(a * 255 > 60); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        cell = max((x1 - x0) / w, (y1 - y0) / h, cell0)
+        ox = (x0 + x1) / 2 - w * cell / 2; oy = y1 - h * cell
+        Image.fromarray(z.raster(g, a, cell, ox, oy, w, h), 'RGBA').save(os.path.join(AUS, name + '.png'))
+        print(f'{name:18s} {w}x{h}  Massstab {cell0 / cell * 100:.0f}%', flush=True)
+
 def main():
     nur = sys.argv[1:]
+    if nur and nur[0] == 'baby':
+        return main_baby(nur[1:])
     zf = zipfile.ZipFile(ZIP)
     os.makedirs(AUS, exist_ok=True)
     g0, a0 = z.bauen('gesicht-neutral', OB, SB)

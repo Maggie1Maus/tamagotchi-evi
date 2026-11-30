@@ -8,6 +8,11 @@
 - **Merkmale je Tamagotchi:** `entwuerfe/evi/zeichnen/erwachsen/merkmale.json` (Evi, Funke; Nummer `figur` wie in `besucherbilder.h`). Neues Tamagotchi: Eintrag ergänzen, Teile nach `CHECKLISTE-neues-tamagotchi.md` zeichnen und benennen, `make-kreuzung.py` laufen lassen.
 - **Noch nicht:** die drei Park-Bilder (schnuppern, untersuchen, zeigen) zeigen noch Evis Merkmale; Baby, Teenager und Oma; Kreuzung von Kreuzungen funktioniert (Erbe wird weitergegeben), solange nur Evi und Funke Merkmale haben. Prüfung `tools/pc-nachbildung/erbe.cpp`. Am Board nicht angesehen; die echte Pico-Übersetzung steht aus.
 
+## Baby aus den neuen Bausteinen im Spiel (30. November 2026, nachts)
+
+- `spiel-sprites.py baby` (Aufruf: `python3 entwuerfe/evi/zeichnen/erwachsen/werkzeug/spiel-sprites.py baby [bild ...]`, ca. 3,5 Minuten) baut die Baby-Bilder aus `zeichnen/baby/` nach `graustufen-neu/Sprites/02-Baby/` (20 Bilder: alle Gefühle, Momente, Garten; `laufen-muede` gibt es nur für Erwachsene). Größen kommen aus den Spielbildern (`assets.h`, `momente.h`), Maßstab wie das glückliche Baby (94 × 89), nur kleiner, wenn die alte Fläche sonst nicht reicht (schlafend 83 %, Garten 78–95 %). Baby-Besonderheiten: beim Laufen kein Kopf-Schieben, keine Naht zwischen den Vorderbeinen, Schnüffeln mit den vorverschobenen Ohren (`ohren/schnueffeln/`) hinter dem Kopf und Krause hinter dem Körper (unsichtbar).
+- Danach `make-evi-grau.py` (evigrau.h) und `make-park-grau.py` (parkbilder.h) neu gelaufen; alle 19 PC-Prüfprogramme laufen durch. Prüfung „Baby-Bauch deckend“ in `bilder.cpp` vergleicht jetzt schwarzen und weißen Grund statt feste Weißpunkte (die neuen Graustufen-Punkte sind gerastert). **Nicht** für Pico 2 übersetzt und **am Board nicht angesehen.** Teenager folgt, wenn die Teile da sind.
+
 ## Bildaufträge für Baby- und Kind-Bausteine (30. November 2026)
 
 - **Funke-Bausteine für Baby/Kind:** `entwuerfe/evi/zeichnen/BILDAUFTRAEGE-funke-baby-kind-bausteine.md` – nur **11 Teile je Stufe** (Ohren 2, Krause 1, Backenblitze 1, Schwanz 7); Kopf, Körper, Gesichter, Pfoten bleiben Evis. Jedes Teil bekommt das passende Evi-Teil als Maß für die Ansatzstellen, damit Kreuzungen passen. Kind erst, wenn die Evi-Kind-Teile da sind.
