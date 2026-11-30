@@ -14,7 +14,15 @@ LIN, FELL, KOPF, KRAUSE, INN = 51., 204., 221., 244., 85.
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
 def lesen(f):
-    a = np.array(Image.open(f).convert('RGBA'))
+    with Image.open(f) as quelle:
+        bild = quelle.convert('RGBA')
+        # Die Bildauftraege fuer Baby und Kind verwenden ein 720er Raster.
+        pixelvorlage = bild.size == (720, 720)
+        if pixelvorlage:
+            bild = bild.resize((N, N), Image.NEAREST)
+        a = np.array(bild)
+    if pixelvorlage and np.all(a[..., 3] == 255):
+        a[np.all(a[..., :3] == 255, axis=-1), 3] = 0
     return a[..., :3].mean(-1), a[..., 3]
 
 class Ebene:
