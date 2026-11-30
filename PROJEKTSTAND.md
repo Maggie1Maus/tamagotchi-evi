@@ -10,7 +10,8 @@
 
 ## Bildaufträge für Baby- und Kind-Bausteine (30. November 2026)
 
-- Neue Datei `entwuerfe/evi/zeichnen/BILDAUFTRAEGE-baby-kind-bausteine.md`: fertige Prompts für die Bilder-KI, **40 Einzelteile je Altersstufe** (Baby, Kind = Teenager): leerer Kopf, Ohren aufrecht/hängend, Krause (3 Ansichten), Körper (sitzend ×3, hüpfen, laufen, schlafend, hinten, schnüffeln), Schwanz in 7 Haltungen, 4 Pfoten-Gesten, 12 Gesichter, Thermometer, Schmutzflecken, Sprenkel. Ablauf: Referenz = vorhandenes „glücklich“-Bild der Stufe, ein Teil pro Anfrage, Kopf und Körper zuerst. Noch nichts erzeugt oder eingebaut; Oma/Senior nicht enthalten.
+- Die [Bildaufträge](entwuerfe/evi/zeichnen/BILDAUFTRAEGE-baby-kind-bausteine.md) definieren 40 Einzelteile je Altersstufe für Baby und Kind (Teenager).
+- **Baby-Bausatz:** Die 40 Bausteine einschließlich des optionalen Sprenkelmusters liegen unter `entwuerfe/evi/zeichnen/baby/`. Die schwarz-weißen PNGs verwenden das gemeinsame 720 × 720-Pixel-Raster der Graustufen-Vorlage. Im [Baukasten](entwuerfe/evi/zeichnen/generator/index.html) gibt es dafür sechs Haltungen, zwölf Gesichter und das Thermometer als Zubehör.
 
 ## Generator mit Haltungen, neues neutrales Gesicht (30. November 2026, nachts)
 

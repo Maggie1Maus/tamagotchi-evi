@@ -13,7 +13,7 @@ KEY = {'schwaenze': 'schwanz', 'ohren': 'ohr', 'koepfe': 'kopf', 'koerper': 'koe
 LIN, FELL, KOPF, KRAUSE, INN = 51., 204., 221., 244., 85.
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
-def lesen(f):
+def lesen(f, weiss_innen=False):
     with Image.open(f) as quelle:
         bild = quelle.convert('RGBA')
         # Die Bildauftraege fuer Baby und Kind verwenden ein 720er Raster.
@@ -22,7 +22,10 @@ def lesen(f):
             bild = bild.resize((N, N), Image.NEAREST)
         a = np.array(bild)
     if pixelvorlage and np.all(a[..., 3] == 255):
-        a[np.all(a[..., :3] == 255, axis=-1), 3] = 0
+        deckend = np.any(a[..., :3] != 255, axis=-1)
+        if weiss_innen:
+            deckend = ndi.binary_fill_holes(deckend)
+        a[~deckend, 3] = 0
     return a[..., :3].mean(-1), a[..., 3]
 
 class Ebene:
@@ -72,8 +75,8 @@ def bauen_ebene(f, r, farbe, abdeckung=None, zu=None, fell=FELL):
     l.line = dk; l.g = g.astype(np.float32); l.a = a.astype(np.float32); l.cover = a > 0.5
     return l
 
-def eigen(f, dunkel=34.):
-    lum, al = lesen(f); l = Ebene()
+def eigen(f, dunkel=34., weiss_innen=False):
+    lum, al = lesen(f, weiss_innen=weiss_innen); l = Ebene()
     g = np.where(lum < 70, dunkel, np.round(lum / 17.0) * 17)
     m = al > 0
     l.g = np.where(m, g, 0).astype(np.float32); l.a = (al / 255.0).astype(np.float32); l.cover = al > 128
@@ -184,7 +187,7 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     lk0, ak0 = lesen(P('halsschmuck', ansicht, hals))
     krause_hat_fuellung = ((ak0 > 0) & (lk0 >= 140)).sum() > 1000
     kr = bauen_ebene(P('halsschmuck', ansicht, hals), 4, (lambda rk: -1.) if krause_hat_fuellung else (lambda rk: 255.), abdeckung=255.)
-    ge = eigen(P('gesichter', ansicht, gesicht)) if gesicht else None
+    ge = eigen(P('gesichter', ansicht, gesicht), weiss_innen=True) if gesicht else None
     if krause_ohne_kopf: krause_ausschneiden(kr, P('koerper', ansicht, koerper), krause_ohne_kopf)
     ys, xs = np.nonzero(kp.cover if kopf else kb.cover)
     cx, cy, R = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min()) / 2

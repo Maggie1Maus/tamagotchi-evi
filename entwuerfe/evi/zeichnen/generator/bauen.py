@@ -29,7 +29,12 @@ HALTUNGEN = {
     'schnueffeln': dict(ansicht='frontal', koerper_ansicht='schnueffeln', koerper='koerper-schnueffeln', schwanz_ansicht='schnueffeln', schwanz_endung='',
                         hals_ansicht='schnueffeln', ohne_kopf=True, rang={'ohr': 3}, ohne_gesicht=True, krause_punkt=(900, 950)),
 }
-TYPEN = ['koepfe', 'koerper', 'ohren', 'schwaenze', 'halsschmuck', 'kopfschmuck', 'pfoten', 'gesichter', 'muster']
+BABY_AUSRICHTUNG = {
+    'laufen': dict(schiebe=(-90, 20)),
+    'schlafend': dict(schiebe=(-95, 125)),
+    'schnueffeln': dict(schiebe=(-130, 255), krause_punkt=(890, 1110)),
+}
+TYPEN = ['koepfe', 'koerper', 'ohren', 'schwaenze', 'halsschmuck', 'kopfschmuck', 'pfoten', 'gesichter', 'muster', 'zubehoer']
 SLOT_RANG = {'schwanz': 0, 'ohr': 1, 'koerper': 2, 'muster-koerper': 3, 'kopf': 4, 'muster-gesicht': 5, 'halsschmuck': 6, 'gesicht': 7}
 
 def pngs(ordner):
@@ -67,6 +72,8 @@ def poseDateien(stufe, ansicht):
 def ohne_zusatz(n): return n.split('__')[0]
 
 def bake(stufe, haltung, cfg):
+    if stufe == 'baby':
+        cfg = {**cfg, **BABY_AUSRICHTUNG.get(haltung, {})}
     ans = cfg['ansicht']
     PF = lambda t, n, v=None: os.path.join(ZEICHNEN, stufe, t, v or ans, n + '.png')
     L = {t: pngs(os.path.join(ZEICHNEN, stufe, t, ans)) for t in TYPEN}
@@ -80,7 +87,10 @@ def bake(stufe, haltung, cfg):
     elif endung: L['schwaenze'] = [n for n in sw_alle if n.endswith(endung)]
     else: L['schwaenze'] = sw_alle
     if hv: L['halsschmuck'] = pngs(os.path.join(ZEICHNEN, stufe, 'halsschmuck', hv))
-    if cfg.get('ohne_gesicht'): L['gesichter'] = []
+    if cfg.get('ohne_gesicht'):
+        L['gesichter'] = []
+    if stufe != 'baby' or cfg.get('ohne_gesicht'):
+        L['zubehoer'] = []
     if not L['koerper']: return None
     schiebe = cfg.get('schiebe', (0, 0)); ohne_kopf = cfg.get('ohne_kopf')
     mv = lambda e: z.bewege(e, *schiebe)
@@ -162,7 +172,11 @@ def bake(stufe, haltung, cfg):
             a1 = m.a * (kb0.cover | (kb0.a > 0)); add('muster', n, m.g, a1, 'muster-koerper', mitUmriss=False)
             a2 = m.a * kopf0.cover; add('muster', n, m.g, a2, 'muster-gesicht', mitUmriss=False)
     for n in L['gesichter']:
-        ge = mv(z.eigen(PF('gesichter', n))); add('gesicht', n, ge.g, ge.a, 'gesicht', mitUmriss=False)
+        ge = mv(z.eigen(PF('gesichter', n), weiss_innen=True))
+        add('gesicht', n, ge.g, ge.a, 'gesicht', mitUmriss=False)
+    for n in L['zubehoer']:
+        zb = mv(z.bauen_ebene(PF('zubehoer', n), 2, lambda rk: 255.))
+        add('zubehoer', n, zb.g, zb.a, 'zubehoer', mitUmriss=False)
     box = [min(b[0] for b in boxen), min(b[1] for b in boxen), max(b[2] for b in boxen), max(b[3] for b in boxen)]
     # Tamagotchi-Rezepte: aus der sitzenden Frontalpose, auf diese Haltung uebertragen
     rez_alle = poseDateien(stufe, 'frontal'); tam = {}
@@ -178,6 +192,8 @@ def bake(stufe, haltung, cfg):
                 b = b.rsplit('-', 1)[0]; treffer = [c for c in cand if ohne_zusatz(c) == b + (endung or '')]
             r['schwanz'] = treffer[0] if treffer else (cand[0] if cand else '')
         if cfg.get('koerper'): r['koerper'] = L['koerper'][0]
+        if stufe == 'baby' and cfg.get('gesicht') in L['gesichter']:
+            r['gesicht'] = cfg['gesicht']
         if 'halsschmuck' in r and r['halsschmuck'] not in namen.get('halsschmuck', []): r['halsschmuck'] = (namen.get('halsschmuck') or [''])[0]
         if 'halsschmuck' not in r and hv and namen.get('halsschmuck'): r['halsschmuck'] = namen['halsschmuck'][0]
         if not nur_sitzend: r.pop('muster-koerper', None)
