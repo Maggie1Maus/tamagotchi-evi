@@ -8,7 +8,7 @@ Ziel: Jeder Baustein kommt **einzeln**, an **derselben Stelle** auf einer **quad
 
 0. **Die Bild-KI hat Zugang zum Repo.** Du lädst also nichts hoch: Jeder Prompt nennt die Dateien mit ihrem Repo-Pfad (`entwuerfe/evi/…`), die KI liest sie selbst und speichert das Ergebnis unter dem genannten Pfad.
 1. **`<STUFE>` ersetzen:** In jedem Prompt steht `<STUFE>` für `baby` oder `teenager`. Vor dem Abschicken durch die Stufe ersetzen (Suchen & Ersetzen im Text genügt).
-2. **Referenz (Image 1)** steht im Altersblock unten: Baby `entwuerfe/evi/emotionen/baby/evi-baby-gluecklich.png`, Kind `entwuerfe/evi/emotionen/teenager/evi-teenager-gluecklich.png`. Evi wird nur auseinandergenommen, nicht neu gezeichnet.
+2. **Referenz (Image 1)** steht im Altersblock unten: Baby `entwuerfe/evi/zeichnen/baby/vorlagen/evi-baby-gluecklich-graustufen.png`, Kind `entwuerfe/evi/zeichnen/teenager/vorlagen/evi-teenager-gluecklich-graustufen.png`. Evi wird nur auseinandergenommen, nicht neu gezeichnet.
 3. **Pro Anfrage genau ein Baustein.** Prompt = *Gemeinsamer Anfang* + *Altersblock* + *Satz des Bausteins*.
 4. **Reihenfolge einhalten:** erst **Kopf (leer)** und **Körper**, dann alles andere. Gesichter, Ohren und Krause nehmen den fertigen leeren Kopf aus dem Repo als zweites Bild (Pfad steht dabei).
 5. **Prüfen:** Liegt der Baustein an der Stelle wie in der Referenz? Kleine Verschiebungen richte ich am PC aus.
@@ -20,19 +20,19 @@ Tipp: Pro Baustein 2–3 Versuche erzeugen und den nehmen, der am genauesten der
 ## Gemeinsamer Anfang (immer vorn dran)
 
 ```
-Use case: precise-object-edit / part extraction for a modular pixel-art character kit. Input image 1 (given by repo path below): the exact approved EVI drawing of this age stage (identity, proportions and pixel grid reference). Produce ONE single image that contains ONLY the requested part of this character, drawn EXACTLY as in the reference: same pixel grid, same outline thickness, same size, and at EXACTLY the same position and scale on the canvas as in the reference, so the output can be laid over the reference and match pixel for pixel. Do NOT redraw, restyle, redesign or "improve" anything; copy the part 1:1. Everything that is not the requested part must be completely removed. Where the part is partly hidden behind another part in the reference, complete it plausibly behind it with the same outline style, and let it reach slightly (a few pixels) into neighbouring parts so there will be no gap later. Output style: crisp stepped low-resolution PIXEL-ART outlines in solid BLACK on a flat pure WHITE background, closed outlines wherever the part is a filled shape (so it can be filled later), BLACK AND WHITE ONLY, no gray, no colour, no gradients, no shading, no anti-aliasing, no smooth vector lines. Square canvas, same canvas as the reference. No caption, no text, no scenery, no floor, no shadow, no UI, no watermark, no other parts, no other characters.
+Use case: precise-object-edit / part extraction for a modular pixel-art character kit. Input image 1 (given by repo path below): the exact approved EVI drawing of this age stage (identity, proportions and pixel grid reference). Produce ONE single image that contains ONLY the requested part of this character, drawn EXACTLY as in the reference: same pixel grid, same outline thickness, same size, and at EXACTLY the same position and scale on the canvas as in the reference, so the output can be laid over the reference and match pixel for pixel. Do NOT redraw, restyle, redesign or "improve" anything; copy the part 1:1. Everything that is not the requested part must be completely removed. Where the part is partly hidden behind another part in the reference, complete it plausibly behind it with the same outline style, and let it reach slightly (a few pixels) into neighbouring parts so there will be no gap later. The reference is a GREYSCALE picture: ignore its grey fills and shading and copy only its outlines and details. Output style: crisp stepped low-resolution PIXEL-ART outlines in solid BLACK on a flat pure WHITE background, closed outlines wherever the part is a filled shape (so it can be filled later), BLACK AND WHITE ONLY, no gray, no colour, no gradients, no shading, no anti-aliasing, no smooth vector lines. Square canvas, same canvas as the reference. No caption, no text, no scenery, no floor, no shadow, no UI, no watermark, no other parts, no other characters.
 ```
 
 ## Altersblock – hinten anfügen (nur einen davon)
 
 **Baby:**
 ```
-Image 1 (read it from the repo): entwuerfe/evi/emotionen/baby/evi-baby-gluecklich.png. AGE LOCK: Infant Evi exactly as in image 1: oversized ROUND head, short broad rounded-triangular ears pointing outward, one tiny forehead tuft, very tiny round squat body, short front legs and little paws, small three-lobed white collar, SHORT chubby tail with white tip on the viewer's right. Do not grow her into a teenager or adult.
+Image 1 (read it from the repo): entwuerfe/evi/zeichnen/baby/vorlagen/evi-baby-gluecklich-graustufen.png. AGE LOCK: Infant Evi exactly as in image 1: oversized ROUND head, short broad rounded-triangular ears pointing outward, one tiny forehead tuft, very tiny round squat body, short front legs and little paws, small three-lobed white collar, SHORT chubby tail with white tip on the viewer's right. Do not grow her into a teenager or adult.
 ```
 
 **Kind (Teenager):**
 ```
-Image 1 (read it from the repo): entwuerfe/evi/emotionen/teenager/evi-teenager-gluecklich.png. AGE LOCK: Teenage Evi exactly as in image 1: taller slim juvenile body, distinctly longer front legs, large head, long lively pointed ears, three small forehead spikes, partially grown white ruff and medium-sized bushy tail on the viewer's right. Preserve these teenage proportions rather than adult or infant proportions.
+Image 1 (read it from the repo): entwuerfe/evi/zeichnen/teenager/vorlagen/evi-teenager-gluecklich-graustufen.png. AGE LOCK: Teenage Evi exactly as in image 1: taller slim juvenile body, distinctly longer front legs, large head, long lively pointed ears, three small forehead spikes, partially grown white ruff and medium-sized bushy tail on the viewer's right. Preserve these teenage proportions rather than adult or infant proportions.
 ```
 
 ---
