@@ -22,7 +22,7 @@ LAUF = dict(ansichten={'koerper': 'seite', 'schwanz': 'seite'}, schiebe={'kopf':
 REZEPTE = {
     'ruhe': ('neutral', OB, SB, K, None), 'gluecklich': ('gluecklich', OB, SB, K, None), 'staunen': ('staunen', OB, SB, K, None),
     'singen': ('singen', OH, SB, K, None), 'traurig': ('traurig', OH, SG, K, None),
-    'muede': ('muede', OH, SG, K, None), 'krank': ('krank', OH, SG, K, None),
+    'muede': ('krank', OH, SG, K, None), 'krank': ('krank', OH, SG, K, None),
     'schmutzig': ('schmutzig', OH, SG, K, None),
     'hungrig': ('hungrig', OH, SG, KP, 'pfote-finger'), 'denken': ('denken', OB, SB, KP, 'pfote-finger'),
     'gaehnen': ('gaehnen', OH, SB, KP, 'pfote-gesicht'),
@@ -32,7 +32,7 @@ REZEPTE = {
     # laufen: Koerper und Schwanz von der Seite, Kopf/Gesicht/Ohren/Krause von vorn und per Posen-Vorgabe geschoben
     # (posen/evi-laufen-seite.txt). laufen = froehlich mit offenem Mund (nur die ersten Sekunden), laufen-muede = danach.
     'laufen': ('gluecklich', OB, 'schwanz-buschel-laufen', 'koerper-laufen', None, LAUF),
-    'laufen-muede': ('muede', OH, 'schwanz-buschel-laufen', 'koerper-laufen', None, LAUF),
+    'laufen-muede': ('krank', OH, 'schwanz-buschel-laufen', 'koerper-laufen', None, LAUF),
 }
 
 def main():
