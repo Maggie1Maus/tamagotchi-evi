@@ -120,7 +120,7 @@ def muster_ebene(f):
 
 def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', hals='krause-evi',
           muster_koerper=None, muster_gesicht=None, kopfschmuck=None, pfoten=None, ansicht='frontal', fell=FELL, ausgabe=None,
-          ansichten=None, schiebe=None, koerper_zu=True, ohr_umriss=False, ohr_vor_koerper=False):
+          ansichten=None, schiebe=None, koerper_zu=True, ohr_umriss=False, ohr_vor_koerper=False, hals_hinter_koerper=False, krause_ohne_kopf=None):
     """Alle Angaben sind Dateinamen ohne .png. Gibt (grau, alpha) zurueck, speichert RGBA wenn ausgabe gesetzt."""
     # ansichten: {'koerper': 'seite', 'schwanz': 'seite'} = Teile aus anderer Ansicht als `ansicht`.
     # schiebe: {'kopf': (dx, dy)} schiebt Kopf samt Gesicht, Ohren, Halsschmuck, Kopfschmuck (Posen-Vorgabe,
@@ -131,22 +131,41 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     mv = lambda l, k: bewege(l, kdx + schiebe.get(k, (0, 0))[0], kdy + schiebe.get(k, (0, 0))[1])
     kopfton = fell + 17
     sw = bauen_ebene(P('schwaenze', ansicht, schwanz), 4, lambda rk: fell if rk != 1 else (255. if 'buschel' in schwanz else fell), fell=fell)
-    ohr_pfad = P('ohren', ansicht, ohr)
-    if ansichten.get('ohr', ansicht) == 'hinten' or ohr_umriss:   # Rueckansicht: nur Aussenumriss, innen ausfuellen
+    # kopf=None / ohr=None: Kopf (mit Gesicht) steckt schon im Koerper bzw. es gibt keine Ohren (Schnueffeln)
+    ohr_pfad = P('ohren', ansicht, ohr) if ohr else None
+    if ohr and (ansichten.get('ohr', ansicht) == 'hinten' or ohr_umriss):   # Rueckansicht: nur Aussenumriss
         ohr_pfad = nur_umriss(ohr_pfad)
-    lo, ao = lesen(ohr_pfad)
+    ao = lesen(ohr_pfad)[1] if ohr else np.zeros((N, N), np.float32)
     beide = False
-    kp = bauen_ebene(P('koepfe', ansicht, kopf), 6, lambda rk: kopfton if rk == 0 else -1.)
+    kp = bauen_ebene(P('koepfe', ansicht, kopf), 6, lambda rk: kopfton if rk == 0 else -1.) if kopf else Ebene()
     kb = bauen_ebene(P('koerper', ansicht, koerper), 5, lambda rk: fell,  # neuer Koerper hat keine Luecke zwischen den Vorderbeinen mehr
                      zu=[(814, 1145, 1096, 1134)] if koerper_zu else None)
-    kr = bauen_ebene(P('halsschmuck', ansicht, hals), 4, lambda rk: -1., abdeckung=KRAUSE)
+    # Krause: immer weiss (255). Ist die Zeichnung nur ein Umriss ohne Fuellung, werden alle geschlossenen Flaechen weiss gefuellt.
+    lk0, ak0 = lesen(P('halsschmuck', ansicht, hals))
+    krause_hat_fuellung = ((ak0 > 0) & (lk0 >= 140)).sum() > 1000
+    kr = bauen_ebene(P('halsschmuck', ansicht, hals), 4, (lambda rk: -1.) if krause_hat_fuellung else (lambda rk: 255.), abdeckung=255.)
     ge = eigen(P('gesichter', ansicht, gesicht)) if gesicht else None
-    ys, xs = np.nonzero(kp.cover)
+    if krause_ohne_kopf:     # (x, y) liegt im Kopf, der im Koerper steckt: die Krause wird dort ausgeschnitten (Kopf liegt davor)
+        lk, ak = lesen(P('koerper', ansicht, koerper))
+        lab, _ = ndi.label(~dil((ak >= 90) & (lk < 140), 5))
+        kopf_maske = dil(ndi.binary_fill_holes(lab == lab[krause_ohne_kopf[1], krause_ohne_kopf[0]]), 8)
+        innen = ndi.binary_erosion(ndi.binary_fill_holes(lab == lab[krause_ohne_kopf[1], krause_ohne_kopf[0]]), iterations=45)
+        kopf_maske |= dil((ak >= 90) & (lk < 140) & dil(innen, 25), 12)       # Gesichtslinien (Augen, Nase) bleiben frei von der Krause
+        kh = lab == lab[krause_ohne_kopf[1], krause_ohne_kopf[0]]
+        yk, xk = np.nonzero(kh)
+        for i in range(1, lab.max() + 1):                       # kleine Flaechen im Kopf-Rechteck (z. B. die Nase) gehoeren zum Gesicht
+            m = lab == i; n = int(m.sum())
+            if 0 < n < 20000 and m[yk.min():yk.max(), xk.min():xk.max()].any() and np.nonzero(m)[1].mean() > xk.min() + 150 and np.nonzero(m)[1].mean() < xk.max() - 150:
+                kopf_maske |= dil(m, 10)
+        for f in ('g', 'a'): getattr(kr, f)[kopf_maske] = 0
+        for f in ('line', 'shad', 'cover'): getattr(kr, f)[kopf_maske] = False
+    ys, xs = np.nonzero(kp.cover if kopf else kb.cover)
     cx, cy, R = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min()) / 2
     axis = int(round(cx))
     cols = np.nonzero(ao > 60)[1]
-    beide = cols.min() < axis - 60 and cols.max() > axis + 60
-    if beide:
+    beide = bool(len(cols)) and cols.min() < axis - 60 and cols.max() > axis + 60
+    if not ohr: oh = Ebene()
+    elif beide:
         oh = bauen_ebene(ohr_pfad, 4, lambda rk: fell, abdeckung=fell)
     else:
         oh = bauen_ebene(ohr_pfad, 4, (lambda rk: fell) if ohr_pfad != P('ohren', ansicht, ohr) else (lambda rk: fell if rk != 1 else INN))
@@ -155,31 +174,34 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     yy, xx = np.mgrid[0:N, 0:N]
     t = ((xx - cx) + (yy - cy)) / (2 * R)
     kp.g = np.where(kp.shad, kp.g - 16 * t, kp.g).astype(np.float32)
-    rand_(kp, 24, 30)
-    dH, dK, dB = dt(kp.cover), dt(kr.cover), dt(kb.cover)
+    if kopf: rand_(kp, 24, 30)
+    dH = dt(kp.cover) if kopf else np.full((N, N), 4000, np.float32)
+    dK, dB = dt(kr.cover), dt(kb.cover)
     rand_(kb, 20, 26); schatten(kb, dH, 28, 55, 1); schatten(kb, dK, 26, 45, 1)
-    rand_(oh, 20, 24); schatten(oh, dH, 22, 45, 1)
+    if ohr: rand_(oh, 20, 24); schatten(oh, dH, 22, 45, 1)
     rand_(sw, 18, 30); schatten(sw, dB, 30, 75, 0.2)
     rand_(kr, 9, 18); schatten(kr, dH, 32, 55, 1)
+    kr.g = np.where(kr.line, kr.g, 255).astype(np.float32)      # Krause bleibt weiss, ohne Schattierung
     # Reihenfolge von hinten nach vorn. Endet ein Dateiname auf __vorne oder __hinten,
     # liegt das Teil ganz vorn bzw. ganz hinten, egal was sonst die Regel waere.
     schwanz_vorn = ansichten.get('schwanz', ansicht) == 'hinten'     # Rueckansicht: Schwanz liegt vor dem Koerper
     teile = [] if schwanz_vorn else [('schwanz', schwanz, sw, False)]
-    ohren_teile = [('ohr', ohr, oh, False)] + ([] if beide else [('ohr', ohr, oh, True)])
+    ohren_teile = [] if not ohr else [('ohr', ohr, oh, False)] + ([] if beide else [('ohr', ohr, oh, True)])
     if not ohr_vor_koerper: teile += ohren_teile           # sonst: Ohren liegen ueber dem Koerper, unter dem Kopf (z. B. schlafend)
+    if hals_hinter_koerper: teile.append(('hals', hals, kr, False))      # Schnueffeln: Krause ragt hinter dem Koerper hervor
     teile.append(('koerper', koerper, kb, False))
     if ohr_vor_koerper: teile += ohren_teile
     if schwanz_vorn: teile.append(('schwanz', schwanz, sw, False))
     if muster_koerper:
         m = muster_ebene(P('muster', ansicht, muster_koerper)); m.a = m.a * (kb.cover | (kb.a > 0))
         teile.append(('m', muster_koerper, m, False))
-    hals_zuerst = ansichten.get('hals', ansicht) == 'hinten'      # Rueckansicht: Krause sitzt hinter dem Kopf
+    hals_zuerst = ansichten.get('hals', ansicht) == 'hinten' and not hals_hinter_koerper      # Rueckansicht: Krause sitzt hinter dem Kopf
     if hals_zuerst: teile.append(('hals', hals, kr, False))
-    teile.append(('kopf', kopf, kp, False))
+    if kopf: teile.append(('kopf', kopf, kp, False))
     if muster_gesicht:
         m = mv(muster_ebene(P('muster', ansicht, muster_gesicht)), 'muster'); m.a = m.a * kp.cover
         teile.append(('m', muster_gesicht, m, False))
-    if not hals_zuerst: teile.append(('hals', hals, kr, False))
+    if not hals_zuerst and not hals_hinter_koerper: teile.append(('hals', hals, kr, False))
     if kopfschmuck:
         ks = mv(bauen_ebene(P('kopfschmuck', ansicht, kopfschmuck), 4, lambda rk: fell), 'kopfschmuck')
         rand_(ks, 14, 16); schatten(ks, dH, 20, 35, 1)

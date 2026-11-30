@@ -125,7 +125,8 @@ def erzeugen():
             posen = []
             for pose in ("schnuppern", "untersuchen", "zeigen"):
                 name = f"PARK_EVI_{phase[3:].upper()}_{pose.upper()}"
-                with Image.open(BytesIO(archiv.read(f"Sprites/{phase}/garten-{pose}.png"))) as bild:
+                neu = STEP.parents[1] / f"entwuerfe/evi/graustufen-neu/Sprites/{phase}/garten-{pose}.png"   # Evis eigene Teile haben Vorrang
+                with Image.open(neu if neu.exists() else BytesIO(archiv.read(f"Sprites/{phase}/garten-{pose}.png"))) as bild:
                     w, h = bild.size
                     grau = bild.convert("LA")
                     punkte = []

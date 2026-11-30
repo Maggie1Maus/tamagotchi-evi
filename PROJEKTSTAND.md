@@ -1,5 +1,10 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Schnüffeln im Park, Krause immer weiß (30. November 2026)
+
+- **Schnüffeln eingebaut:** Die Nutzerin hat Körper (mit Gesicht), Krause und Schwänze (buschig, dünn, dünn-fleckig) für Schnüffeln hochgeladen (`koerper/schnueffeln/`, `halsschmuck/schnueffeln/`, `schwaenze/schnueffeln/`). Ohren: die normalen von vorn, hinter dem Kopf (nicht gezeichnet, keine Ohr-Datei für Schnüffeln). `garten-schnuppern` und **`garten-untersuchen` sind jetzt dasselbe Bild** (Wunsch: erstmal nur Schnüffeln). Der **Park** braucht diese Bilder auch bei pausiertem Garten (`PARK_EVI`): `make-park-grau.py` liest Evis neue Bilder aus `graustufen-neu/` zuerst, sonst aus der ZIP.
+- **Krause ist immer weiß** (Wunsch der Nutzerin), in jeder Ansicht und Pose, ohne Schattierung. Ist die Krause nur ein Umriss ohne Füllung (wie bei Schnüffeln), füllt das Programm alle geschlossenen Flächen weiß. Bei Schnüffeln wird sie im Kopf ausgeschnitten (`krause_ohne_kopf`), damit sie nur an den Seiten zu sehen ist. Kleiner Schönheitsfehler: unter der Schnauze sitzt ein weißer Fleck.
+
 ## Rückansicht (Fenster) und schlafend eingebaut (30. November 2026)
 
 - Die Nutzerin hat die Rückansicht hochgeladen (Körper, Halskrause, Schwänze buschig/dünn/dünn-fleckig) sowie Körper und Schwanz für schlafend. Einsortiert nach `koerper/hinten/koerper-sitzend`, `halsschmuck/hinten/krause-evi`, `schwaenze/hinten/schwanz-buschel|duenn|duenn-flecken`, `koerper/seite/koerper-schlafend`, `schwaenze/seite/schwanz-schlafend`.

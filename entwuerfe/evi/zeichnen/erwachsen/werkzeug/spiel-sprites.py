@@ -18,6 +18,7 @@ OB, OH = 'ohr-buschel', 'ohr-buschel-haengend'
 SB, SG = 'schwanz-buschel', 'schwanz-buschel-gesenkt'
 K, KP, KV = 'koerper-sitzend', 'koerper-sitzend-ohne-pfote-links', 'koerper-sitzend-ohne-vorderpfoten'
 LAUF = dict(ansichten={'koerper': 'seite', 'schwanz': 'seite'}, schiebe={'kopf': (28, 0)}, koerper_zu=False)
+SCHN = dict(ansicht='schnueffeln', ansichten={'ohr': 'frontal'}, kopf=None, krause_ohne_kopf=(900, 950), koerper_zu=False)
 # Bild: (Gesicht, Ohren, Schwanz, Koerper, Pfoten). Thermometer und Schmutzflecken fehlen noch.
 REZEPTE = {
     'ruhe': ('neutral', OB, SB, K, None), 'gluecklich': ('gluecklich', OB, SB, K, None), 'staunen': ('staunen', OB, SB, K, None),
@@ -35,6 +36,10 @@ REZEPTE = {
     # fenster: Rueckansicht; Kopf und Ohren (nur Umriss, innen gefuellt) von vorn, kein Gesicht
     'fenster': (None, OB, SB, 'koerper-sitzend', None,
                 dict(ansicht='hinten', ansichten={'kopf': 'frontal', 'ohr': 'frontal'}, ohr_umriss=True)),
+    # garten-schnuppern: alles aus schnueffeln/ (Kopf mit Gesicht steckt im Koerper, Ohren von vorn hinter dem Kopf); die Krause wird im Kopf ausgeschnitten (nur die Fellbueschel an den Seiten bleiben).
+    # garten-untersuchen ist dasselbe Bild (Wunsch der Nutzerin 30.11.: erstmal nur die Schnueffel-Haltung).
+    'garten-schnuppern': (None, OB, SB, 'koerper-schnueffeln', None, SCHN),
+    'garten-untersuchen': (None, OB, SB, 'koerper-schnueffeln', None, SCHN),
     # laufen: Koerper und Schwanz von der Seite, Kopf/Gesicht/Ohren/Krause von vorn und per Posen-Vorgabe geschoben
     # (posen/evi-laufen-seite.txt). laufen = froehlich mit offenem Mund (nur die ersten Sekunden), laufen-muede = danach.
     'laufen': ('gluecklich', OB, 'schwanz-buschel-laufen', 'koerper-laufen', None, LAUF),
