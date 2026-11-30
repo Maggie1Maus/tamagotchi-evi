@@ -498,7 +498,7 @@ static void parkFigurZeichnen(Phase ph, uint32_t m) {
     if (gefunden) parkGegenstand((Fundart)sammlung.fund[park.fund].art, park.fuesse.x, fuss - h / 3 + 10, 23);
   } else {
     const bool unterwegs = park.phase == PARK_LAEUFT;
-    const Bild& e = unterwegs ? *MOMENT_BILD[ph][MB_LAUFEN] : *ART[ph][1];
+    const Bild& e = unterwegs ? *laufBild(ph) : *ART[ph][1];
     const int h = max(1, raumFigurHoehe(e, ph, fuss, true, false) * 4 * PARK_GROESSE_Z / (5 * PARK_GROESSE_N));
     const int w = max(1, e.w * h / e.h);
     ellipseFuellen(park.fuesse.x, fuss, max(3, w / 5), 1, 119);

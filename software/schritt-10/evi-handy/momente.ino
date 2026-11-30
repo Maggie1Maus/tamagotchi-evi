@@ -776,9 +776,22 @@ void momentZeichnenVorne() {
   }
 }
 
+// Laufbild: die ersten LAUF_FROH_MS mit offenem Mund (laufen), danach müde (laufen-muede), damit
+// der Mund nicht dauernd offen steht (Wunsch der Nutzerin 30.11.2026). Eine neue Strecke beginnt,
+// wenn das Laufbild länger als eine Sekunde nicht gebraucht wurde. Nur Erwachsene haben das müde Bild.
+const ms_t LAUF_FROH_MS = 6000;
+const Bild* laufBild(Phase ph) {
+  static ms_t seit = 0, zuletzt = 0;
+  const ms_t jetzt = millis();
+  if (jetzt - zuletzt > 1000) seit = jetzt;
+  zuletzt = jetzt;
+  return MOMENT_BILD[ph][jetzt - seit > LAUF_FROH_MS ? MB_LAUFEN_MUEDE : MB_LAUFEN];
+}
+
 // Welches Bild ein Moment gerade für Evi ausleiht (nullptr = das übliche)
 const Bild* momentBild(Phase ph) {
   if (!momenteFuer(ph) || moment.bild == MB_KEINS) return nullptr;
+  if (moment.bild == MB_LAUFEN) return laufBild(ph);
   if (moment.bild == MB_GLUECKLICH) return ART[ph][1];
   if (moment.bild == MB_TRAURIG) return ART[ph][3] ? ART[ph][3] : ART[ph][0];
   return MOMENT_BILD[ph][moment.bild];

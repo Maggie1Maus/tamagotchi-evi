@@ -2195,6 +2195,8 @@ static const uint8_t ART_ERWACHSEN_LAUFEN_M[] = {
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x1f,0xf8,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 static const Bild ART_ERWACHSEN_LAUFEN = {124, 115, -62, -115, ART_ERWACHSEN_LAUFEN_L, ART_ERWACHSEN_LAUFEN_M};
+// Erwachsene beim Laufen nach ein paar Sekunden mueder (Graustufen aus evigrau.h; Umriss wie laufen)
+static const Bild ART_ERWACHSEN_LAUFEN_MUEDE = {124, 115, -62, -115, ART_ERWACHSEN_LAUFEN_L, ART_ERWACHSEN_LAUFEN_M};
 static const uint8_t ART_ERWACHSEN_FENSTER_L[] = {
   0x1e,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0xf0,0x00,0x3f,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x03,0xf0,0x00,0x31,0xf0,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x1e,
@@ -4791,13 +4793,13 @@ static const uint8_t SYM_NOTEN_BITS[] = {
 static const Bild SYM_NOTEN = {7, 8, 0, 0, SYM_NOTEN_BITS, nullptr};
 
 // [Phase][Bild]: Phase wie in pet.h (EI hat keine), Bild wie MOMENT_ART in app.js:
-// laufen, fenster, denken, singen, gaehnen, drehen, huepfen, staunen
-static const Bild* const MOMENT_BILD[5][8] = {
-  {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},  // Ei
-  {&ART_BABY_LAUFEN, &ART_BABY_FENSTER, &ART_BABY_DENKEN, &ART_BABY_SINGEN, &ART_BABY_GAEHNEN, &ART_BABY_DREHEN, &ART_BABY_HUEPFEN, &ART_BABY_STAUNEN},  // baby
-  {&ART_TEEN_LAUFEN, &ART_TEEN_FENSTER, &ART_TEEN_DENKEN, &ART_TEEN_SINGEN, &ART_TEEN_GAEHNEN, &ART_TEEN_DREHEN, &ART_TEEN_HUEPFEN, &ART_TEEN_STAUNEN},  // teen
-  {&ART_ERWACHSEN_LAUFEN, &ART_ERWACHSEN_FENSTER, &ART_ERWACHSEN_DENKEN, &ART_ERWACHSEN_SINGEN, &ART_ERWACHSEN_GAEHNEN, &ART_ERWACHSEN_DREHEN, &ART_ERWACHSEN_HUEPFEN, &ART_ERWACHSEN_STAUNEN},  // adult
-  {&ART_OMA_LAUFEN, &ART_OMA_FENSTER, &ART_OMA_DENKEN, &ART_OMA_SINGEN, &ART_OMA_GAEHNEN, &ART_OMA_DREHEN, &ART_OMA_HUEPFEN, &ART_OMA_STAUNEN},  // senior
+// laufen, fenster, denken, singen, gaehnen, drehen, huepfen, staunen, laufen-muede (Erwachsene; sonst wie laufen)
+static const Bild* const MOMENT_BILD[5][9] = {
+  {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},  // Ei
+  {&ART_BABY_LAUFEN, &ART_BABY_FENSTER, &ART_BABY_DENKEN, &ART_BABY_SINGEN, &ART_BABY_GAEHNEN, &ART_BABY_DREHEN, &ART_BABY_HUEPFEN, &ART_BABY_STAUNEN, &ART_BABY_LAUFEN},  // baby
+  {&ART_TEEN_LAUFEN, &ART_TEEN_FENSTER, &ART_TEEN_DENKEN, &ART_TEEN_SINGEN, &ART_TEEN_GAEHNEN, &ART_TEEN_DREHEN, &ART_TEEN_HUEPFEN, &ART_TEEN_STAUNEN, &ART_TEEN_LAUFEN},  // teen
+  {&ART_ERWACHSEN_LAUFEN, &ART_ERWACHSEN_FENSTER, &ART_ERWACHSEN_DENKEN, &ART_ERWACHSEN_SINGEN, &ART_ERWACHSEN_GAEHNEN, &ART_ERWACHSEN_DREHEN, &ART_ERWACHSEN_HUEPFEN, &ART_ERWACHSEN_STAUNEN, &ART_ERWACHSEN_LAUFEN_MUEDE},  // adult
+  {&ART_OMA_LAUFEN, &ART_OMA_FENSTER, &ART_OMA_DENKEN, &ART_OMA_SINGEN, &ART_OMA_GAEHNEN, &ART_OMA_DREHEN, &ART_OMA_HUEPFEN, &ART_OMA_STAUNEN, &ART_OMA_LAUFEN},  // senior
 };
 // Gedankenwolke: herz, keks, ball, note, futter, putzen, sonne, mond
 static const Bild* const GEDANKE_BILD[8] = {&SYM_G_HERZ, &SYM_G_KEKS, &SYM_G_BALL, &SYM_G_NOTE, &SYM_G_FUTTER, &SYM_G_PUTZEN, &SYM_G_SONNE, &SYM_G_MOND};

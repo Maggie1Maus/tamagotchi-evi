@@ -1,0 +1,11 @@
+# Pose: Evi laeuft (Koerper und Schwanz von der Seite, Kopf, Gesicht, Ohren, Krause von vorn)
+# Die Teile von vorn werden per Posen-Vorgabe verschoben (zusammensetzen.bauen: ansichten=, schiebe=).
+ansicht      = frontal
+koerper      = koerper/seite/koerper-laufen.png     (ansichten koerper = seite, ohne Lueckenfuellung)
+schwanz      = schwaenze/seite/schwanz-buschel-laufen.png   (ansichten schwanz = seite)
+kopf         = koepfe/frontal/kopf-rund.png
+ohr          = ohren/frontal/ohr-buschel.png
+halsschmuck  = halsschmuck/frontal/krause-evi.png
+gesicht      = gesichter/frontal/gesicht-gluecklich.png   (offener Mund: nur die ersten Sekunden)
+schiebe kopf = 28 0     (Pixel im 2048er Raster; nach rechts/unten positiv; Wert zum Probieren)
+# Zweite Fassung "laufen-muede": gesicht-muede, ohr-buschel-haengend, schwanz gesenkt

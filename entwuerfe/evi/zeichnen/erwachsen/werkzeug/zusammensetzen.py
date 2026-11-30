@@ -8,6 +8,8 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 N = 2048
+KEY = {'schwaenze': 'schwanz', 'ohren': 'ohr', 'koepfe': 'kopf', 'koerper': 'koerper', 'halsschmuck': 'hals',
+       'gesichter': 'gesicht', 'muster': 'muster', 'pfoten': 'pfoten', 'kopfschmuck': 'kopfschmuck'}
 LIN, FELL, KOPF, KRAUSE, INN = 51., 204., 221., 244., 85.
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
@@ -87,20 +89,38 @@ def drauf(g, a, l, spiegeln=False, achse=0):
         ng = np.where(oa > 0, (L_g * L_a + g * a * (1 - L_a)) / oa, g)
     return np.where(L_a > 0, ng, g).astype(np.float32), np.where(L_a > 0, oa, a).astype(np.float32)
 
+def bewege(l, dx, dy):
+    """Schiebt eine ganze Ebene um dx/dy Pixel (2048er Raster); nach rechts/unten ist positiv."""
+    if not dx and not dy: return l
+    def sh(m, fill):
+        o = np.full_like(m, fill); H, Wd = m.shape
+        xs, xe = max(dx, 0), Wd + min(dx, 0); ys, ye = max(dy, 0), H + min(dy, 0)
+        o[ys:ye, xs:xe] = m[ys - dy:ye - dy, xs - dx:xe - dx]; return o
+    l.g = sh(l.g, 0); l.a = sh(l.a, 0)
+    l.line = sh(l.line, False); l.shad = sh(l.shad, False); l.cover = sh(l.cover, False)
+    return l
+
 def muster_ebene(f):
     e = eigen(f, LIN); return e
 
 def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', hals='krause-evi',
-          muster_koerper=None, muster_gesicht=None, kopfschmuck=None, pfoten=None, ansicht='frontal', fell=FELL, ausgabe=None):
+          muster_koerper=None, muster_gesicht=None, kopfschmuck=None, pfoten=None, ansicht='frontal', fell=FELL, ausgabe=None,
+          ansichten=None, schiebe=None, koerper_zu=True):
     """Alle Angaben sind Dateinamen ohne .png. Gibt (grau, alpha) zurueck, speichert RGBA wenn ausgabe gesetzt."""
-    P = lambda t, a, n: os.path.join(W, t, a, n + '.png')
+    # ansichten: {'koerper': 'seite', 'schwanz': 'seite'} = Teile aus anderer Ansicht als `ansicht`.
+    # schiebe: {'kopf': (dx, dy)} schiebt Kopf samt Gesicht, Ohren, Halsschmuck, Kopfschmuck (Posen-Vorgabe,
+    #          z. B. beim Laufen); Schluessel 'ohr', 'gesicht', 'hals' schieben zusaetzlich nur dieses Teil.
+    ansichten = ansichten or {}; schiebe = schiebe or {}
+    P = lambda t, a, n: os.path.join(W, t, ansichten.get(KEY.get(t, t), a), n + '.png')
+    kdx, kdy = schiebe.get('kopf', (0, 0))
+    mv = lambda l, k: bewege(l, kdx + schiebe.get(k, (0, 0))[0], kdy + schiebe.get(k, (0, 0))[1])
     kopfton = fell + 17
     sw = bauen_ebene(P('schwaenze', ansicht, schwanz), 4, lambda rk: fell if rk != 1 else (255. if 'buschel' in schwanz else fell), fell=fell)
     lo, ao = lesen(P('ohren', ansicht, ohr))
     beide = False
     kp = bauen_ebene(P('koepfe', ansicht, kopf), 6, lambda rk: kopfton if rk == 0 else -1.)
     kb = bauen_ebene(P('koerper', ansicht, koerper), 5, lambda rk: fell,  # neuer Koerper hat keine Luecke zwischen den Vorderbeinen mehr
-                     zu=[(814, 1145, 1096, 1134)])
+                     zu=[(814, 1145, 1096, 1134)] if koerper_zu else None)
     kr = bauen_ebene(P('halsschmuck', ansicht, hals), 4, lambda rk: -1., abdeckung=KRAUSE)
     ge = eigen(P('gesichter', ansicht, gesicht))
     ys, xs = np.nonzero(kp.cover)
@@ -112,6 +132,8 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
         oh = bauen_ebene(P('ohren', ansicht, ohr), 4, lambda rk: fell, abdeckung=fell)
     else:
         oh = bauen_ebene(P('ohren', ansicht, ohr), 4, lambda rk: fell if rk != 1 else INN)
+    kp = mv(kp, 'kopf_'); oh = mv(oh, 'ohr'); kr = mv(kr, 'hals'); ge = mv(ge, 'gesicht')
+    cx += kdx; cy += kdy; axis += kdx
     yy, xx = np.mgrid[0:N, 0:N]
     t = ((xx - cx) + (yy - cy)) / (2 * R)
     kp.g = np.where(kp.shad, kp.g - 16 * t, kp.g).astype(np.float32)
@@ -131,11 +153,11 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
         teile.append(('m', muster_koerper, m, False))
     teile.append(('kopf', kopf, kp, False))
     if muster_gesicht:
-        m = muster_ebene(P('muster', ansicht, muster_gesicht)); m.a = m.a * kp.cover
+        m = mv(muster_ebene(P('muster', ansicht, muster_gesicht)), 'muster'); m.a = m.a * kp.cover
         teile.append(('m', muster_gesicht, m, False))
     teile.append(('hals', hals, kr, False))
     if kopfschmuck:
-        ks = bauen_ebene(P('kopfschmuck', ansicht, kopfschmuck), 4, lambda rk: fell)
+        ks = mv(bauen_ebene(P('kopfschmuck', ansicht, kopfschmuck), 4, lambda rk: fell), 'kopfschmuck')
         rand_(ks, 14, 16); schatten(ks, dH, 20, 35, 1)
         teile.append(('kopfschmuck', kopfschmuck, ks, False))
     teile.append(('gesicht', gesicht, ge, False))

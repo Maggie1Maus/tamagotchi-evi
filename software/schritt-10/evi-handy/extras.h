@@ -56,7 +56,7 @@ enum MomentArt : uint8_t { M_GEHEN, M_FENSTER, M_DENKEN, M_SUMMEN, M_GAEHNEN, M_
                            // Seit 25.11.2026 (freunde.ino): Geschenk, beste Freunde geworden/verloren, Geburtstag
                            M_GESCHENK, M_BESTE, M_BESTE_WEG, M_GEBURTSTAG, M_KEINER = 255 };
 // Bilder der Momente: Nummer in MOMENT_BILD (momente.h); ab 100 Evis Emotionsbilder (ART)
-enum MomentBild : int8_t { MB_KEINS = -1, MB_LAUFEN, MB_FENSTER, MB_DENKEN, MB_SINGEN, MB_GAEHNEN, MB_DREHEN, MB_HUEPFEN, MB_STAUNEN,
+enum MomentBild : int8_t { MB_KEINS = -1, MB_LAUFEN, MB_FENSTER, MB_DENKEN, MB_SINGEN, MB_GAEHNEN, MB_DREHEN, MB_HUEPFEN, MB_STAUNEN, MB_LAUFEN_MUEDE,
                            MB_GLUECKLICH = 100, MB_TRAURIG = 101 };
 // Gedanken: Nummer in GEDANKE_BILD (momente.h)
 enum Gedanke : int8_t { GD_KEINER = -1, GD_HERZ, GD_KEKS, GD_BALL, GD_NOTE, GD_FUTTER, GD_PUTZEN, GD_SONNE, GD_MOND };

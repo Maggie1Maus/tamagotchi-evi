@@ -1,5 +1,12 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Laufen: Schiebefunktion, müde nach 6 Sekunden, drehen vereinfacht (30. November 2026)
+
+- **Beschluss der Nutzerin:** Pfote Bauch (hungrig) entfällt, hungrig und denken nutzen `pfote-finger`; staunen bekommt keine Pfote (nur das Gesicht). **drehen** braucht keine eigene Haltung: Evi dreht sich nur (das Spiel spiegelt sie), das Bild ist jetzt das sitzende glückliche. Schlafend (`Körper schlafend liegend.png`, `Schwanz schlafend liegend.png`) ist hochgeladen, noch nicht eingebaut. Die Nutzerin zeichnet noch hüpfen, Fenster und die zwei Gartenansichten.
+- **Schiebefunktion:** `zusammensetzen.bauen(..., ansichten={'koerper':'seite','schwanz':'seite'}, schiebe={'kopf':(dx,dy)}, koerper_zu=False)`. Körper und Schwanz kommen aus `seite/`, Kopf, Gesicht, Ohren, Krause aus `frontal/` und werden um dx/dy (2048er Raster) geschoben (`bewege`). Laufen: Kopf +28/0 (zum Probieren). Rezept: `posen/evi-laufen-seite.txt`. Drehen des Kopfes gibt es noch nicht (nur schieben).
+- **Müde nach ein paar Sekunden:** neues Bild `laufen-muede` (Gesicht müde, hängende Ohren, Körper/Schwanz wie laufen). `laufBild()` in `momente.ino` zeigt die ersten 6 s (`LAUF_FROH_MS`) `laufen` (offener Mund), danach `laufen-muede`; gilt im Zimmer und im Park, nur Erwachsene (andere Stufen bleiben bei laufen). `MB_LAUFEN_MUEDE` in `extras.h`, `MOMENT_BILD` hat 9 Spalten. **Achtung:** Das Müde-Gesicht hat selbst einen offenen Mund (gähnend, geschlossene Augen); wenn auch das stört, braucht es ein Gesicht mit geschlossenem Mund.
+- Neu gebaut: `spiel-sprites.py laufen laufen-muede drehen`, dann `make-evi-grau.py`. Alle PC-Prüfungen laufen durch; am Board nicht angesehen.
+
 ## Beschluss: aufladbarer Akku statt AAA (29. November 2026)
 
 - Messung der Nutzerin am Board: Mit dem Schlafmodus halten vier AAA nur etwa 2–2,5 Tage. Das ist zu kurz und auf Dauer zu teuer. **Beschluss der Nutzerin: aufladbarer Lithium-Akku, eine kürzere Laufzeit ist in Ordnung**, Hauptsache keine ständigen Batteriekäufe.

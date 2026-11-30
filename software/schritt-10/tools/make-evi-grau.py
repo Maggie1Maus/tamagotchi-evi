@@ -23,7 +23,7 @@ PHASEN = {"02-Baby": ("BABY", "BABY", "BABY"), "03-Teenager": ("TEEN", "TEEN", "
 ZUSTAND = {"ruhe": "BASE", "gluecklich": "GLUECKLICH", "hungrig": "HUNGRIG", "traurig": "TRAURIG", "muede": "MUEDE",
            "krank": "KRANK", "schmutzig": "SCHMUTZIG", "schlafend": "SCHLAFEND", "beleidigt": "BELEIDIGT",
            "denken": "DENKEN", "drehen": "DREHEN", "fenster": "FENSTER", "gaehnen": "GAEHNEN", "huepfen": "HUEPFEN",
-           "laufen": "LAUFEN", "singen": "SINGEN", "staunen": "STAUNEN"}
+           "laufen": "LAUFEN", "laufen-muede": "LAUFEN_MUEDE", "singen": "SINGEN", "staunen": "STAUNEN"}
 GARTEN = {"garten-schnuppern": "SCHNUPPERN", "garten-untersuchen": "UNTERSUCHEN", "garten-zeigen": "ZEIGEN"}
 
 # Größen der vorhandenen Schwarz-Weiß-Bilder aus den Programmdateien lesen
@@ -31,6 +31,8 @@ groessen = {}
 for datei in ("assets.h", "momente.h", "pausiert-garten/gartenbilder.h"):
     for m in re.finditer(r"static const Bild (\w+) = \{(\d+), (\d+),", (SKETCH / datei).read_text(encoding="utf-8")):
         groessen[m.group(1)] = (int(m.group(2)), int(m.group(3)))
+
+groessen.setdefault('ART_ERWACHSEN_LAUFEN_MUEDE', groessen.get('ART_ERWACHSEN_LAUFEN'))   # gleiche Flaeche wie laufen
 
 def alt_name(ordner, datei):
     if ordner == "01-Ei":

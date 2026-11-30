@@ -61,3 +61,8 @@ Vorläufige Zuordnung (zum Ändern, sobald die Nutzerin etwas anderes will):
 
 ## Stand 28.11. abends: laufen ist da
 `koerper/seite/koerper-laufen` und die Schwänze `schwanz-buschel-laufen`, `schwanz-duenn-laufen`, `schwanz-duenn-flecken-laufen` (alle in `seite/`). Kopf, Gesicht, Ohren und Krause werden aus `frontal` genommen und per Posen-Vorgabe verschoben/gedreht (Code dafür fehlt noch, wird gebaut).
+
+## Stand 30.11.: Entscheidungen
+- Entfallen: Pfote Bauch (hungrig nimmt `pfote-finger`), Pfote Staunen (staunen nur Gesicht), Haltung drehen (Bild = glücklich sitzend).
+- laufen ist fertig (Schiebefunktion, `laufen` + `laufen-muede`). schlafend ist hochgeladen (Körper + Schwanz liegend), Einbau offen.
+- Noch zu zeichnen (Nutzerin arbeitet daran): hüpfen, Fenster (Rückansicht), Garten schnuppern, Garten untersuchen.
