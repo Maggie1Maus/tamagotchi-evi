@@ -1,5 +1,9 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Bildaufträge für Baby- und Kind-Bausteine (30. November 2026)
+
+- Neue Datei `entwuerfe/evi/zeichnen/BILDAUFTRAEGE-baby-kind-bausteine.md`: fertige Prompts für die Bilder-KI, **40 Einzelteile je Altersstufe** (Baby, Kind = Teenager): leerer Kopf, Ohren aufrecht/hängend, Krause (3 Ansichten), Körper (sitzend ×3, hüpfen, laufen, schlafend, hinten, schnüffeln), Schwanz in 7 Haltungen, 4 Pfoten-Gesten, 12 Gesichter, Thermometer, Schmutzflecken, Sprenkel. Ablauf: Referenz = vorhandenes „glücklich“-Bild der Stufe, ein Teil pro Anfrage, Kopf und Körper zuerst. Noch nichts erzeugt oder eingebaut; Oma/Senior nicht enthalten.
+
 ## Generator mit Haltungen, neues neutrales Gesicht (30. November 2026, nachts)
 
 - **Neues neutrales Gesicht** (`gesichter/frontal/gesicht-neutral.png`) von der Nutzerin; das alte liegt in `archiv/entwuerfe/evi/zeichnen/erwachsen/gesichter/frontal/`. Im Spiel nutzt nur `ruhe` das neutrale Gesicht (neu gebaut, `evigrau.h` neu); Generator und Rezepte lesen die Datei direkt.
