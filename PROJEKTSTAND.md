@@ -1,5 +1,9 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Ohren nur als Umriss (30. November 2026)
+
+- `zusammensetzen.bauen` kann Ohren auf den **Außenumriss** reduzieren: Innenlinien (Innenohr) fallen weg, die Fläche wird ganz mit Fell gefüllt. **Automatisch bei jeder Ohr-Zeichnung im Ordner `ohren/hinten/`** (Rückansicht), sonst mit `ohr_umriss=True`. Getestet mit buschel, stitch, schlapp. Die Nutzerin muss Ohren also nicht mehr ohne Innenohr neu zeichnen; Innenohr bleibt in den Vorderansichten sichtbar.
+
 ## Laufen: Schiebefunktion, müde nach 6 Sekunden, drehen vereinfacht (30. November 2026)
 
 - **Beschluss der Nutzerin:** Pfote Bauch (hungrig) entfällt, hungrig und denken nutzen `pfote-finger`; staunen bekommt keine Pfote (nur das Gesicht). **drehen** braucht keine eigene Haltung: Evi dreht sich nur (das Spiel spiegelt sie), das Bild ist jetzt das sitzende glückliche. Schlafend (`Körper schlafend liegend.png`, `Schwanz schlafend liegend.png`) ist hochgeladen, noch nicht eingebaut. Die Nutzerin zeichnet noch hüpfen, Fenster und die zwei Gartenansichten.

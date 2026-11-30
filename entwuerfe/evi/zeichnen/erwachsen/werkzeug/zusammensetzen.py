@@ -100,12 +100,27 @@ def bewege(l, dx, dy):
     l.line = sh(l.line, False); l.shad = sh(l.shad, False); l.cover = sh(l.cover, False)
     return l
 
+def nur_umriss(f):
+    """Ohr-Zeichnung auf den Aussenumriss reduzieren: Innenlinien (z. B. Innenohr) fallen weg, die ganze
+    Flaeche innen wird danach wie eine einfache Flaeche gefuellt. Gibt den Pfad einer temporaeren PNG zurueck."""
+    import tempfile
+    lum, al = lesen(f)
+    line = (al >= 90) & (lum < 140)
+    sil = ndi.binary_fill_holes(dil(line, 2))                 # Silhouette inkl. Linie
+    out = ~sil
+    breite = 2 * np.median(ndi.distance_transform_edt(dil(line, 0))[line])     # grobe Strichstaerke
+    aussen = line & (ndi.distance_transform_edt(~out) <= max(breite * 1.6, 8))  # nur Linien nahe am Aussenrand
+    a = np.where(aussen, 255, 0).astype(np.uint8)
+    img = np.dstack([np.zeros_like(a)] * 3 + [a])
+    fd, p = tempfile.mkstemp(suffix='.png'); os.close(fd)
+    Image.fromarray(img, 'RGBA').save(p); return p
+
 def muster_ebene(f):
     e = eigen(f, LIN); return e
 
 def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', hals='krause-evi',
           muster_koerper=None, muster_gesicht=None, kopfschmuck=None, pfoten=None, ansicht='frontal', fell=FELL, ausgabe=None,
-          ansichten=None, schiebe=None, koerper_zu=True):
+          ansichten=None, schiebe=None, koerper_zu=True, ohr_umriss=False):
     """Alle Angaben sind Dateinamen ohne .png. Gibt (grau, alpha) zurueck, speichert RGBA wenn ausgabe gesetzt."""
     # ansichten: {'koerper': 'seite', 'schwanz': 'seite'} = Teile aus anderer Ansicht als `ansicht`.
     # schiebe: {'kopf': (dx, dy)} schiebt Kopf samt Gesicht, Ohren, Halsschmuck, Kopfschmuck (Posen-Vorgabe,
@@ -116,7 +131,10 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     mv = lambda l, k: bewege(l, kdx + schiebe.get(k, (0, 0))[0], kdy + schiebe.get(k, (0, 0))[1])
     kopfton = fell + 17
     sw = bauen_ebene(P('schwaenze', ansicht, schwanz), 4, lambda rk: fell if rk != 1 else (255. if 'buschel' in schwanz else fell), fell=fell)
-    lo, ao = lesen(P('ohren', ansicht, ohr))
+    ohr_pfad = P('ohren', ansicht, ohr)
+    if ansichten.get('ohr', ansicht) == 'hinten' or ohr_umriss:   # Rueckansicht: nur Aussenumriss, innen ausfuellen
+        ohr_pfad = nur_umriss(ohr_pfad)
+    lo, ao = lesen(ohr_pfad)
     beide = False
     kp = bauen_ebene(P('koepfe', ansicht, kopf), 6, lambda rk: kopfton if rk == 0 else -1.)
     kb = bauen_ebene(P('koerper', ansicht, koerper), 5, lambda rk: fell,  # neuer Koerper hat keine Luecke zwischen den Vorderbeinen mehr
@@ -129,9 +147,9 @@ def bauen(gesicht, ohr, schwanz, kopf='kopf-rund', koerper='koerper-sitzend', ha
     cols = np.nonzero(ao > 60)[1]
     beide = cols.min() < axis - 60 and cols.max() > axis + 60
     if beide:
-        oh = bauen_ebene(P('ohren', ansicht, ohr), 4, lambda rk: fell, abdeckung=fell)
+        oh = bauen_ebene(ohr_pfad, 4, lambda rk: fell, abdeckung=fell)
     else:
-        oh = bauen_ebene(P('ohren', ansicht, ohr), 4, lambda rk: fell if rk != 1 else INN)
+        oh = bauen_ebene(ohr_pfad, 4, (lambda rk: fell) if ohr_pfad != P('ohren', ansicht, ohr) else (lambda rk: fell if rk != 1 else INN))
     kp = mv(kp, 'kopf_'); oh = mv(oh, 'ohr'); kr = mv(kr, 'hals'); ge = mv(ge, 'gesicht')
     cx += kdx; cy += kdy; axis += kdx
     yy, xx = np.mgrid[0:N, 0:N]
