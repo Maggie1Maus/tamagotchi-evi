@@ -1,5 +1,9 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Steuerkreuz wieder flüssig (1. Dezember 2026)
+
+- **Wunsch der Nutzerin:** Die Tasten reagierten wieder langsamer. **Ursache:** Die Tastenabfrage (`tasten.h`) war unverändert schnell. Aber im Zimmer, Menü und bei der Namenseingabe wurde nach einem Tastendruck erst beim nächsten 120-ms-Takt neu gezeichnet, die Auswahl sprang also mit bis zu 0,12 s Verzögerung. **Jetzt** zeichnet `loop()` in `evi-handy.ino` direkt nach jedem Tastendruck (außer in den Spielen, die ohnehin alle 12 ms zeichnen). Alle PC-Prüfungen laufen durch; am Board noch nicht ausprobiert. Falls es sich immer noch träge anfühlt: nächster Kandidat ist die 2-ms-Schlafpause je Runde (`SCHLAF_HELL_MS` in `schlaf.h`) und die Zeichendauer von `zeichneAlles()`.
+
 ## Kreuzung Evi × Funke im Spiel (Weg 1: nur Erwachsene), 30. November 2026
 
 - **Wunsch der Nutzerin:** Hat Evi Funke als Partner und es schlüpft ein Baby, soll das Kind die Mischung zeigen. Funke und die anderen 19 Figuren behalten ihre bisherigen Bilder (die neuen Zeichnungen gelten nur für die Kinder). **Weg 1:** Baby und Teenager sehen noch aus wie bisher, die **erwachsene** Gestalt zeigt die Mischung. Baby/Teenager/Oma mit eigenen Teilen brauchen später eigene Zeichnungen.

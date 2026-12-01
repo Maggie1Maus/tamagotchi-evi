@@ -1210,6 +1210,8 @@ void loop() {
     else {
       bildschirmEin();
       knopf((Knopf)k);
+      // Sofort zeigen, was der Druck bewirkt hat (Menü-Auswahl, Namensfeld …), nicht erst beim nächsten 120-ms-Takt.
+      if (bildschirmAn && !spiel.aktiv) { zeichneAlles(); letztesBild = millis(); }
     }
   }
 
