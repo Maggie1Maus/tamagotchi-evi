@@ -1,5 +1,11 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Menü neu gegliedert (1. Dezember 2026)
+
+- **Hauptliste:** oben „Jetzt“ (nur was gerade dringend ist: Neues Ei, Aufwecken, Medizin, Füttern/Mahlzeit bei fälliger Mahlzeit oder Sattwert ≤ 30, Saubermachen bei ≤ 30, Gute Nacht, „Wie war dein Tag?“), darunter vier Gruppen mit ▶: **Pflege** (Füttern, Naschen, Saubermachen, Medizin, Gute Nacht, Licht an/aus), **Sozial** (Plaudern, Wie war dein Tag?, Parkfreunde, Stammbaum), **Unternehmen** (Spielen ▶ → die fünf Spiele, In den Park, Sideboard), **Einstellungen** (Zimmer einrichten, Ton). Dringendes steht nicht noch einmal in seiner Gruppe; leere Gruppen fehlen.
+- **Bedienung:** A öffnet eine Gruppe, **B geht eine Ebene zurück** (Spiele → Unternehmen → Hauptliste, Zeiger bleibt auf der Gruppe), **L/R wechseln die Gruppe**, START schließt. Die Textzeile unten nennt die Gruppe. Der Park bleibt wie bisher erreichbar, wenn Evi nicht schläft (`parkMoeglich` unverändert).
+- Umsetzung: `menueDringend`, `gruppeBauen`, `menueBauen`, `menueGruppeWechseln`, `menueZurueck` in `evi-handy.ino`. Das schnelle Menü-Zeichnen gilt nur innerhalb derselben Ansicht, beim Gruppenwechsel wird alles gezeichnet. Prüfungen in `ablauf.cpp` ergänzt; `sideboard`, `einrichtung`, `parkfreunde`, `stammbaum` suchen ihre Einträge jetzt in der richtigen Gruppe. Alle PC-Prüfungen laufen, am Board nicht angesehen.
+
 ## Menü mit Steuerkreuz schneller (1. Dezember 2026)
 
 - **Wunsch der Nutzerin:** Im Menü reagierte das Steuerkreuz noch zu langsam. **Ursache:** Jede Auswahl zeichnete das ganze Zimmer (Himmel, Möbel, Tamagotchis in Graustufen) neu und verglich dann das ganze Bild. **Jetzt** (`menueSchnellZeichnen` in `evi-handy.ino`): Beim normalen Zeichnen mit offenem Menü wird die rechte Bildhälfte (x ab 160, bis zur Textzeile, rund 32 KB) vor dem Menü kopiert; beim Hoch/Runter wird sie zurückkopiert und nur das Menü neu gezeichnet. Der Test in `ablauf.cpp` prüft, dass das schnelle Bild Punkt für Punkt dem vollen gleicht. Zeichnen ohne Menü, Spiele, Park: unverändert. Am Board noch nicht ausprobiert; falls es noch zäh ist, wäre der nächste Schritt, die Pause von 2 ms je Runde (`SCHLAF_HELL_MS`) im Menü zu streichen.

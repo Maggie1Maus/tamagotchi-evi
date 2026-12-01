@@ -46,7 +46,7 @@ int main() {
   bildschirmStarten(); bild.cp437(true);
   const ms_t jetzt = ausOrtszeit(2026, 11, 24, 14, 0);
   bereit(jetzt); sammlung = Sammlung();
-  menueBauen(); bool imMenue = false;
+  menueGruppe = G_UNTERNEHMEN; menueEbene = 1; menueBauen(); bool imMenue = false;   // Menü seit 1.12.2026: Gruppe „Unternehmen“
   for (int i = 0; i < menueAnzahl; i++) if (menue[i].e == E_SIDEBOARD) imMenue = true;
   PRUEFE(imMenue, "Sideboard ist im Menü erreichbar");
   aktionAusfuehren(E_SIDEBOARD); warten(500);

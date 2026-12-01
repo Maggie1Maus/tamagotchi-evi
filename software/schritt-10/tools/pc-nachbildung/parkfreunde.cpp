@@ -198,7 +198,7 @@ int main() {
   parkFreund.treffer[1] = 1; parkFreund.treffer[2] = 4; parkFreund.treffer[3] = 12;
   uhrSetzen(heute); pet.aktualisiert = heute;
   bildschirmAn = true; bildschirmEin();
-  menueBauen();
+  menueGruppe = G_SOZIAL; menueEbene = 1; menueBauen();
   bool hatAlbum = false; for (int i = 0; i < menueAnzahl; i++) if (menue[i].e == E_ALBUM) hatAlbum = true;
   PRUEFE(hatAlbum, "Menü hat „Parkfreunde“");
   albumOeffnen(heute);

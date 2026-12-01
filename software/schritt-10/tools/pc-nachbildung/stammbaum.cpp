@@ -247,7 +247,7 @@ int main() {
     pet.tot = true; pet.gestorben = pet.schluepft + 9 * TAG; pet.aktualisiert = pet.gestorben; pet.ursache = ALTER;
     uhrSetzen(t0);
     PRUEFE(stammMoeglich(t0), "verstorbene Evi: Stammbaum erreichbar");
-    menueBauen();
+    menueGruppe = G_SOZIAL; menueEbene = 1; menueBauen();
     bool hat = false; for (int i = 0; i < menueAnzahl; i++) if (menue[i].e == E_STAMMBAUM) hat = true;
     PRUEFE(hat, "Menü hat „Stammbaum“ auch bei verstorbener Evi");
     stammOeffnen(t0); zeichneAlles(); parkSchliessen();

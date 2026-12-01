@@ -47,6 +47,25 @@ int main() {
     const int auswahl = gewaehlt;
     zeichneAlles();
     PRUEFE(schnell && auswahl == gewaehlt && !memcmp(a, bild.getBuffer(), sizeof(a)), "Menü-Auswahl: schnelles Neuzeichnen = volles Bild");
+    // Hauptliste → Gruppe → L/R wechselt die Gruppe → B geht zurück → Spiele unter „Unternehmen“
+    PRUEFE(menueEbene == 0 && menue[menueAnzahl - 1].e == E_GRP_EINSTELLUNGEN, "Hauptliste endet mit den Gruppen");
+    gewaehlt = 0; for (int i = 0; i < menueAnzahl; i++) if (menue[i].e == E_GRP_PFLEGE) gewaehlt = i;
+    druecken(K_A);
+    PRUEFE(menueOffen && menueEbene == 1 && menueGruppe == G_PFLEGE, "A öffnet die Gruppe Pflege");
+    druecken(K_R);
+    PRUEFE(menueGruppe == G_SOZIAL, "R: nächste Gruppe (Sozial)");
+    druecken(K_L); druecken(K_L);
+    PRUEFE(menueGruppe == G_EINSTELLUNGEN, "L: vorige Gruppe (von Pflege rückwärts zu Einstellungen)");
+    druecken(K_B);
+    PRUEFE(menueOffen && menueEbene == 0 && menue[gewaehlt].e == E_GRP_EINSTELLUNGEN, "B: zurück zur Hauptliste, Zeiger auf der Gruppe");
+    for (int i = 0; i < menueAnzahl; i++) if (menue[i].e == E_GRP_UNTERNEHMEN) gewaehlt = i;
+    druecken(K_A);
+    int sp = -1; for (int i = 0; i < menueAnzahl; i++) if (menue[i].e == E_SPIELEN) sp = i;
+    PRUEFE(sp >= 0, "Unternehmen enthält Spielen");
+    gewaehlt = sp; druecken(K_A);
+    PRUEFE(menueOffen && spieleAuswahl && menue[0].e == E_BALL, "Spielen öffnet die Liste der Spiele");
+    druecken(K_B);
+    PRUEFE(menueOffen && !spieleAuswahl && menueEbene == 1 && menueGruppe == G_UNTERNEHMEN, "B aus den Spielen: zurück zu Unternehmen");
     druecken(K_START);
     PRUEFE(!menueOffen, "START schließt das Menü");
   }

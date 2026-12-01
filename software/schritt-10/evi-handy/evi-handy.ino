@@ -75,7 +75,8 @@ bool bildschirmAn = true;
 enum Eintrag : uint8_t { E_FUETTERN, E_NASCHEN, E_SPIELEN, E_PUTZEN, E_MEDIZIN, E_LICHT, E_AUFWECKEN, E_RITUAL, E_NEUES_EI,
                          E_TON, E_BALL, E_RATEN, E_MELODIE, E_KEKSE, E_SCHNICK,
                          E_TAG, E_TAG_GUT, E_TAG_LALA, E_TAG_SCHLECHT, E_SIDEBOARD,
-                         E_PLAUDERN, E_ANTWORT0, E_ANTWORT1, E_ANTWORT2, E_ANTWORT3, E_EINRICHTEN, E_PARK, E_ALBUM, E_STAMMBAUM };   // Zimmergestaltung
+                         E_PLAUDERN, E_ANTWORT0, E_ANTWORT1, E_ANTWORT2, E_ANTWORT3, E_EINRICHTEN, E_PARK, E_ALBUM, E_STAMMBAUM,
+                         E_GRP_PFLEGE, E_GRP_SOZIAL, E_GRP_UNTERNEHMEN, E_GRP_EINSTELLUNGEN };   // Hauptliste des Menüs (1.12.2026)   // Zimmergestaltung
 enum Taste { LINKS, MITTE, RECHTS };
 enum Reaktion : uint8_t { R_KEINE, R_FUETTERN, R_NASCHEN, R_SPIELEN, R_PUTZEN, R_MEDIZIN, R_SCHLUEPFEN, R_ENTWICKLUNG,
                           R_GRUSS, R_JUBEL,     // Begrüßung: 2 bzw. 4 Hüpfer
@@ -582,6 +583,12 @@ MenuePunkt menue[16];
 int menueAnzahl = 0, gewaehlt = 0;
 bool menueOffen = false, spieleAuswahl = false, tagAuswahl = false;
 bool frageAuswahl = false;   // Antworten auf Evis Frage (freunde.ino)
+// Menü seit 1.12.2026 (Wunsch der Nutzerin): Hauptliste = „Jetzt“ (was gerade dringend ist) + vier Gruppen. A öffnet eine Gruppe,
+// B geht zurück, ◀ ▶ (L/R) wechseln die Gruppe. Das Spiele-Menü hängt unter „Unternehmen“.
+enum Gruppe : uint8_t { G_PFLEGE, G_SOZIAL, G_UNTERNEHMEN, G_EINSTELLUNGEN, G_ANZAHL };
+int menueEbene = 0;          // 0 = Hauptliste, 1 = Inhalt einer Gruppe
+int menueGruppe = G_PFLEGE;  // die zuletzt geöffnete Gruppe
+const char* const GRUPPEN_NAME[G_ANZAHL] = {"Pflege", "Sozial", "Unternehmen", "Einstellungen"};
 
 void punkt(Eintrag e, const Bild* s, const char* t, int zeichen = -1) {
   if (menueAnzahl >= (int)(sizeof(menue)/sizeof(menue[0]))) return;
@@ -591,6 +598,77 @@ void punkt(Eintrag e, const Bild* s, const char* t, int zeichen = -1) {
   strncpy(menue[menueAnzahl].text, t, 25);
   menue[menueAnzahl].text[25] = 0;
   menueAnzahl++;
+}
+
+// Was gerade dringend ist: steht in der Hauptliste ganz oben und dann nicht noch einmal in seiner Gruppe.
+enum { JETZT_AUFWECKEN = 1, JETZT_MEDIZIN = 2, JETZT_FUETTERN = 4, JETZT_PUTZEN = 8, JETZT_NACHT = 16, JETZT_TAG = 32, JETZT_EI = 64 };
+static int menueDringend(ms_t jetzt) {
+  const Phase ph = phaseBei(pet, jetzt);
+  if (ph == TOT) return JETZT_EI;
+  if (ph == EI) return 0;
+  const Schlaf sl = schlafArt(pet, jetzt);
+  if (sl == NACHTS) return JETZT_AUFWECKEN;
+  if (sl != WACH) return 0;
+  int m = 0;
+  if (gesperrt(pet, MEDIZIN, jetzt) == OK) m |= JETZT_MEDIZIN;                          // nur wenn krank oder Bauchweh
+  if (mahlzeitFaellig(pet, jetzt) >= 0 || pet.satt <= 30) m |= JETZT_FUETTERN;           // 30 wie die schwarze Markierung im Balken
+  if (pet.sauber <= 30) m |= JETZT_PUTZEN;
+  if (gesperrt(pet, RITUAL, jetzt) == OK) m |= JETZT_NACHT;
+  if (tagImMenue(jetzt)) m |= JETZT_TAG;
+  return m;
+}
+
+static void menueJetzt(int m, ms_t jetzt) {
+  if (m & JETZT_EI) punkt(E_NEUES_EI, &SYM_M_EI, "Neues Ei");
+  if (m & JETZT_AUFWECKEN) punkt(E_AUFWECKEN, &SYM_M_SONNE, "Aufwecken");
+  if (m & JETZT_MEDIZIN) punkt(E_MEDIZIN, &SYM_M_MEDIZIN, "Medizin");
+  if (m & JETZT_FUETTERN) { const int ml = mahlzeitFaellig(pet, jetzt); punkt(E_FUETTERN, &SYM_M_FUTTER, ml >= 0 ? MAHLZEITEN[ml] : "Füttern"); }
+  if (m & JETZT_PUTZEN) punkt(E_PUTZEN, &SYM_M_PUTZEN, "Saubermachen");
+  if (m & JETZT_NACHT) punkt(E_RITUAL, &SYM_M_MOND, "Gute Nacht");
+  if (m & JETZT_TAG) punkt(E_TAG, &SYM_M_HERZ, "Wie war dein Tag?");
+}
+
+// Inhalt einer Gruppe ohne das, was schon in „Jetzt“ steht
+static void gruppeBauen(int g, int jetztMask, ms_t jetzt) {
+  const Phase ph = phaseBei(pet, jetzt);
+  const bool tot = ph == TOT, ei = ph == EI;
+  const Schlaf sl = (tot || ei) ? WACH : schlafArt(pet, jetzt);
+  const bool wach = !tot && !ei && sl == WACH;
+  if (g == G_PFLEGE) {
+    if (tot || ei) return;
+    if (sl == NACHTS) {
+      punkt(E_LICHT, &SYM_M_LICHT, pet.lichtAus ? "Licht an" : "Licht aus");
+      return;
+    }
+    if (!wach) return;
+    if (geweckt(pet, jetzt)) punkt(E_LICHT, &SYM_M_LICHT, "Licht aus");   // nachts geweckt: sofort wieder schlafen
+    if (!(jetztMask & JETZT_FUETTERN)) { const int ml = mahlzeitFaellig(pet, jetzt); punkt(E_FUETTERN, &SYM_M_FUTTER, ml >= 0 ? MAHLZEITEN[ml] : "Füttern"); }
+    punkt(E_NASCHEN, &SYM_M_KEKS, "Naschen");
+    if (!(jetztMask & JETZT_PUTZEN)) punkt(E_PUTZEN, &SYM_M_PUTZEN, "Saubermachen");
+    if (!(jetztMask & JETZT_MEDIZIN) && gesperrt(pet, MEDIZIN, jetzt) == OK) punkt(E_MEDIZIN, &SYM_M_MEDIZIN, "Medizin");
+    if (!(jetztMask & JETZT_NACHT) && gesperrt(pet, RITUAL, jetzt) == OK) punkt(E_RITUAL, &SYM_M_MOND, "Gute Nacht");
+  } else if (g == G_SOZIAL) {
+    if (wach && momenteFuer(ph)) punkt(E_PLAUDERN, &SYM_M_HERZ, "Plaudern");   // Evi erzählt von sich (freunde.ino)
+    if (wach && !(jetztMask & JETZT_TAG) && tagImMenue(jetzt)) punkt(E_TAG, &SYM_M_HERZ, "Wie war dein Tag?");
+    if (parkMoeglich(jetzt)) punkt(E_ALBUM, &SYM_M_HERZ, "Parkfreunde");
+    if (stammMoeglich(jetzt)) punkt(E_STAMMBAUM, &SYM_M_HERZ, "Stammbaum");
+  } else if (g == G_UNTERNEHMEN) {
+    if (wach) punkt(E_SPIELEN, &SYM_M_BALL, "Spielen");
+    if (parkMoeglich(jetzt)) punkt(E_PARK, &SYM_M_SONNE, "In den Park");
+    punkt(E_SIDEBOARD, &SYM_M_HERZ, "Sideboard öffnen");
+  } else {
+    punkt(E_EINRICHTEN, &SYM_M_HERZ, "Zimmer einrichten");
+    punkt(E_TON, &SYM_M_TON, tonAn ? "Ton aus" : "Ton an");
+  }
+}
+
+// Wie viele Einträge eine Gruppe hat (leere Gruppen fehlen in der Hauptliste und beim Wechseln mit L/R)
+static int gruppeAnzahl(int g, int jetztMask, ms_t jetzt) {
+  const int vorher = menueAnzahl;
+  gruppeBauen(g, jetztMask, jetzt);
+  const int n = menueAnzahl - vorher;
+  menueAnzahl = vorher;
+  return n;
 }
 
 void menueBauen() {
@@ -609,48 +687,53 @@ void menueBauen() {
     punkt(E_TAG_LALA, nullptr, "So lala", 3);
     punkt(E_TAG_SCHLECHT, nullptr, "Nicht so gut", 4);
   } else {
-    const Phase ph = phaseBei(pet, jetzt);
-    if (ph == TOT) {
-      punkt(E_NEUES_EI, &SYM_M_EI, "Neues Ei");
-    } else {
-      if (ph != EI) {
-        const Schlaf s = schlafArt(pet, jetzt);
-        if (s == NACHTS) {
-          punkt(E_AUFWECKEN, &SYM_M_SONNE, "Aufwecken");
-          punkt(E_LICHT, &SYM_M_LICHT, pet.lichtAus ? "Licht an" : "Licht aus");
-        } else if (s == WACH) {
-          // Nachts geweckt: Licht aus schickt sie sofort wieder schlafen (seit 24.11.2026)
-          if (geweckt(pet, jetzt)) punkt(E_LICHT, &SYM_M_LICHT, "Licht aus");
-          if (gesperrt(pet, RITUAL, jetzt) == OK) punkt(E_RITUAL, &SYM_M_MOND, "Gute Nacht");
-          if (tagImMenue(jetzt)) punkt(E_TAG, &SYM_M_HERZ, "Wie war dein Tag?");
-          if (gesperrt(pet, MEDIZIN, jetzt) == OK) punkt(E_MEDIZIN, &SYM_M_MEDIZIN, "Medizin");
-          const int m = mahlzeitFaellig(pet, jetzt);
-          punkt(E_FUETTERN, &SYM_M_FUTTER, m >= 0 ? MAHLZEITEN[m] : "Füttern");
-          punkt(E_NASCHEN, &SYM_M_KEKS, "Naschen");
-          punkt(E_SPIELEN, &SYM_M_BALL, "Spielen");
-          if (momenteFuer(ph)) punkt(E_PLAUDERN, &SYM_M_HERZ, "Plaudern");   // Evi erzählt von sich (freunde.ino)
-          punkt(E_PUTZEN, &SYM_M_PUTZEN, "Saubermachen");
-        }
+    const int dringend = menueDringend(jetzt);
+    if (gruppeAnzahl(menueGruppe, dringend, jetzt) == 0) menueEbene = 0;   // Gruppe ist leer geworden
+    if (menueEbene == 0) {
+      menueJetzt(dringend, jetzt);
+      static const Bild* const SYM[G_ANZAHL] = {&SYM_M_FUTTER, &SYM_M_HERZ, &SYM_M_SONNE, &SYM_M_TON};
+      for (int g = 0; g < G_ANZAHL; g++) {
+        if (!gruppeAnzahl(g, dringend, jetzt)) continue;
+        char t[26];
+        snprintf(t, sizeof(t), "%s ▶", GRUPPEN_NAME[g]);   // ▶ zeigt: öffnet eine Liste
+        punkt((Eintrag)(E_GRP_PFLEGE + g), SYM[g], t);
       }
-      punkt(E_TON, &SYM_M_TON, tonAn ? "Ton aus" : "Ton an");
+    } else {
+      gruppeBauen(menueGruppe, dringend, jetzt);
     }
-    // Uhr stellen, Name ändern und Hilfe sind seit 24.11.2026 nicht mehr im Menü (Wunsch der Nutzerin).
-    // Die Uhr wird weiterhin beim Einschalten gestellt, wenn sie nicht läuft.
-    punkt(E_SIDEBOARD, &SYM_M_HERZ, "Sideboard öffnen");
-    punkt(E_EINRICHTEN, &SYM_M_HERZ, "Zimmer einrichten");
-    if (parkMoeglich(jetzt)) {
-      punkt(E_PARK, &SYM_M_SONNE, "In den Park");
-      punkt(E_ALBUM, &SYM_M_HERZ, "Parkfreunde");
-    }
-    if (stammMoeglich(jetzt)) punkt(E_STAMMBAUM, &SYM_M_HERZ, "Stammbaum");
   }
   gewaehlt = 0;
+}
+
+// Gruppe mit L/R wechseln (dir = −1/+1); leere Gruppen werden übersprungen
+static void menueGruppeWechseln(int dir) {
+  const ms_t jetzt = jetztMs();
+  const int dringend = menueDringend(jetzt);
+  for (int i = 1; i <= G_ANZAHL; i++) {
+    const int g = ((menueGruppe + dir * i) % G_ANZAHL + G_ANZAHL) % G_ANZAHL;
+    if (gruppeAnzahl(g, dringend, jetzt)) { menueGruppe = g; break; }
+  }
+  menueEbene = 1;
+  menueBauen();
+}
+
+// Eine Ebene zurück: Spiele → Unternehmen → Hauptliste (mit dem Zeiger auf der gerade verlassenen Gruppe). false = nichts zu tun
+static bool menueZurueck() {
+  if (spieleAuswahl) { spieleAuswahl = false; menueEbene = 1; menueGruppe = G_UNTERNEHMEN; menueBauen(); return true; }
+  if (menueEbene == 1 && !frageAuswahl && !tagAuswahl) {
+    menueEbene = 0;
+    menueBauen();
+    for (int i = 0; i < menueAnzahl; i++) if (menue[i].e == E_GRP_PFLEGE + menueGruppe) gewaehlt = i;
+    return true;
+  }
+  return false;
 }
 
 void menueZeigen(bool offen, bool spiele = false, bool tag = false, bool frage = false) {
   spieleAuswahl = spiele;
   tagAuswahl = tag;
   frageAuswahl = frage;
+  if (!offen || (!menueOffen && !spiele && !tag && !frage)) menueEbene = 0;   // von außen geöffnet oder geschlossen: Hauptliste
   if (offen) menueBauen();
   menueOffen = offen;
 }
@@ -683,7 +766,9 @@ void zeichneZeile(Phase ph, Stimmung s, ms_t jetzt) {
   bild.drawFastHLine(0, ZEILE_Y, BREITE, 0);
   char text[100];
   if (menueOffen) {
-    snprintf(text, sizeof(text), "%s", tastenDa ? "▲▼ wählen · A OK · B zurück" : "Links weiter · Mitte OK · Rechts zurück");
+    if (tastenDa && menueEbene == 1 && !spieleAuswahl && !frageAuswahl && !tagAuswahl)
+      snprintf(text, sizeof(text), "%s · ◀▶ Gruppe · B zurück", GRUPPEN_NAME[menueGruppe]);
+    else snprintf(text, sizeof(text), "%s", tastenDa ? "▲▼ wählen · A OK · B zurück" : "Links weiter · Mitte OK · Rechts zurück");
     schreibe(bild, RAND_LINKS + (BREITE - RAND_LINKS - textBreite(text)) / 2, 216, text, 0);
     return;
   }
@@ -722,10 +807,12 @@ void zeichneZeile(Phase ph, Stimmung s, ms_t jetzt) {
 const int MENUE_KOPIE_X = 160, MENUE_KOPIE_B = BREITE - MENUE_KOPIE_X;
 static uint8_t menueKopie[MENUE_KOPIE_B * 201];   // rechte Bildhälfte von oben bis zur Textzeile (ZEILE_Y = 201)
 static bool menueKopieGueltig = false;
+static int menueKopieAnsicht = 0;   // Ebene, Gruppe und Untermenü beim Kopieren: ändert sich die Textzeile, wird alles gezeichnet
+static int menueAnsicht() { return menueEbene * 64 + menueGruppe * 8 + spieleAuswahl * 4 + frageAuswahl * 2 + tagAuswahl; }
 
 bool menueSchnellZeichnen() {
   if (!menueKopieGueltig || !menueOffen || !bildschirmAn || spiel.aktiv || parkOffen() || zimmerEditor.offen ||
-      sideboard.phase != SB_ZU) return false;
+      sideboard.phase != SB_ZU || menueKopieAnsicht != menueAnsicht()) return false;
   uint8_t* puffer = bild.getBuffer();
   for (int y = 0; y < ZEILE_Y; y++) memcpy(puffer + y * BREITE + MENUE_KOPIE_X, menueKopie + y * MENUE_KOPIE_B, MENUE_KOPIE_B);
   bild.markieren();
@@ -768,6 +855,7 @@ void zeichneAlles() {
   if (!spiel.aktiv) zeichneStatus(ph);            // im Spiel tritt die Leiste zur Seite
   zeichneZeile(ph, s, jetzt);
   menueKopieGueltig = menueOffen && !spiel.aktiv;
+  menueKopieAnsicht = menueAnsicht();
   if (menueKopieGueltig) {
     const uint8_t* puffer = bild.getBuffer();
     for (int y = 0; y < ZEILE_Y; y++) memcpy(menueKopie + y * MENUE_KOPIE_B, puffer + y * BREITE + MENUE_KOPIE_X, MENUE_KOPIE_B);
@@ -887,10 +975,13 @@ void taste(Taste k) {
   } else if (k == MITTE) {
     if (!menueOffen) { menueZeigen(true); return; }
     const Eintrag e = menue[gewaehlt].e;
+    if (e >= E_GRP_PFLEGE && e <= E_GRP_EINSTELLUNGEN) {            // Gruppe öffnen: Menü bleibt offen
+      menueGruppe = e - E_GRP_PFLEGE; menueEbene = 1; menueBauen(); return;
+    }
     menueZeigen(false);
     aktionAusfuehren(e);
   } else {
-    if (menueOffen && spieleAuswahl) { menueZeigen(true); return; }
+    if (menueOffen && menueZurueck()) return;
     if (menueOffen && frageAuswahl) { menueZeigen(false); freundFrageGeschlossen(); return; }
     const bool tag = menueOffen && tagAuswahl;
     menueZeigen(false);
@@ -950,6 +1041,7 @@ void knopf(Knopf k) {
   if (!menueOffen || menueAnzahl == 0) return;
   if (k == K_UP) gewaehlt = (gewaehlt + menueAnzahl - 1) % menueAnzahl;
   else if (k == K_DOWN) gewaehlt = (gewaehlt + 1) % menueAnzahl;
+  else if ((k == K_L || k == K_R) && !spieleAuswahl && !frageAuswahl && !tagAuswahl && menueEbene == 1) menueGruppeWechseln(k == K_R ? 1 : -1);
 }
 
 // ---------- Touch: einzelne Tipper ----------

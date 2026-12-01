@@ -207,6 +207,7 @@ void parkPruefen() {
   sammlung = {};
   PRUEFE(fundAufnehmen(FUND_FEDER, FUND_GASSI, 20260701, pet.generation), "Alter Fund vor Parkbesuch vorhanden");
   menueZeigen(true);
+  menueGruppe = G_UNTERNEHMEN; menueEbene = 1; menueBauen();   // Menü seit 1.12.2026: Park steht unter „Unternehmen“
   int eintrag = -1;
   for (int i = 0; i < menueAnzahl; i++) if (menue[i].e == E_PARK) eintrag = i;
   PRUEFE(eintrag >= 0, "In den Park ist im normalen Menü erreichbar");
@@ -279,7 +280,7 @@ int main(){
  PRUEFE(zimmerGueltig(probe),"Möbel in der Mitte dürfen Wandmöbel optisch verdecken");
  PRUEFE(zimmerAblagePasst(Z_SIDEBOARD,0,2,0)&&!zimmerAblagePasst(Z_SIDEBOARD,1,2,0)&&!zimmerAblagePasst(Z_SIDEBOARD,0,1,3),"Kerzentablett belegt beide Sideboardplätze");
  PRUEFE(zimmerAblagePasst(Z_SIDEBOARD,0,1,0)&&zimmerAblagePasst(Z_SIDEBOARD,1,1,1),"Zwei kleine Gegenstände passen nebeneinander");
- menueBauen();bool imMenue=false;for(int i=0;i<menueAnzahl;i++)imMenue|=menue[i].e==E_EINRICHTEN;
+ menueGruppe=G_EINSTELLUNGEN;menueEbene=1;menueBauen();bool imMenue=false;for(int i=0;i<menueAnzahl;i++)imMenue|=menue[i].e==E_EINRICHTEN;
  PRUEFE(imMenue,"Einrichtungsmodus ist im Menü erreichbar");
  zimmerEinrichten();knopf(K_A);knopf(K_R);const int altX=einrichtung.platz[Z_BETT].x;
  PRUEFE(zimmerEditor.probe.x==altX+4&&einrichtung.platz[Z_BETT].x==altX,"Verschieben ist zunächst nur eine Vorschau");
