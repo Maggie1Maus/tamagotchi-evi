@@ -224,7 +224,7 @@ void dorfZeichnen(ms_t jetzt) {
   {
     const int fuss = STATUS_H + 163, x = 62;
     const Bild& e = *ART[ph][1];
-    const int h = max(1, raumFigurHoehe(e, ph, fuss, true, false) * 4 * 11 / (5 * 10)), w = max(1, e.w * h / e.h);
+    const int h = max(1, parkAusgleich(ph, raumFigurHoehe(e, ph, fuss, true, false)) * 4 * 11 / (5 * 10)), w = max(1, e.w * h / e.h);
     ellipseFuellen(x, fuss, max(3, w / 5), 1, 119);
     raumRasterZeichnen(e, x - w / 2, fuss - h + 1, w, h, true, false, true, fuss);
   }

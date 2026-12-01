@@ -1,5 +1,11 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Proportionen, Mamas Aussehen, Bewegung im Zimmer (1. Dezember 2026)
+
+- **Größen** (`PHASEN_PROZENT` in `raumtiefe.h`): Baby −10 %, Erwachsene und Oma +15 %, Teenager wie bisher. Gilt im Zimmer; der Partner im Zimmer wird ebenfalls um 15 % vergrößert (`bildFigurBesuch` mit Prozent). Park und Dorf rechnen Erwachsene/Oma zurück (`parkAusgleich`), damit sie so groß wie die Besucher bleiben; das Baby ist dort 10 % kleiner. Im Tierbett gilt die alte Größe.
+- **Mama behält ihr Aussehen:** `erbe.vorige` (in `ErbeStand`, bisher reserviert) merkt sich beim Schlüpfen die Merkmale des Tamagotchis davor; Mama wird damit gezeichnet (`erbeAnsicht`, auch beim Begraben). Beim bestehenden Spielstand ist der Wert 0, also sieht Mama jetzt wie Evi aus (Wunsch der Nutzerin). Vorerst nur Mama; ein Partner mit eigenen Zeichnungen (Funke) nutzt weiter seine Park-Bilder.
+- **Mama und Partner laufen nur noch waagerecht** auf der Höhe des gespielten Tamagotchis (`RAUM_HEIM_Y`), über die ganze Breite (30–300), immer **vor** den Möbeln (kein Tiefentest mehr). Das Schauen aus dem Fenster (Höhenwechsel) entfällt; nachts schlafen sie auf dem Teppich (x), aber auf derselben Höhe. Prüfungen in `haushalt.cpp` ergänzt; alle PC-Prüfungen laufen. Am Board nicht angesehen.
+
 ## Steuerkreuz wieder flüssig (1. Dezember 2026)
 
 - **Wunsch der Nutzerin:** Die Tasten reagierten wieder langsamer. **Ursache:** Die Tastenabfrage (`tasten.h`) war unverändert schnell. Aber im Zimmer, Menü und bei der Namenseingabe wurde nach einem Tastendruck erst beim nächsten 120-ms-Takt neu gezeichnet, die Auswahl sprang also mit bis zu 0,12 s Verzögerung. **Jetzt** zeichnet `loop()` in `evi-handy.ino` direkt nach jedem Tastendruck (außer in den Spielen, die ohnehin alle 12 ms zeichnen). Alle PC-Prüfungen laufen durch; am Board noch nicht ausprobiert. Falls es sich immer noch träge anfühlt: nächster Kandidat ist die 2-ms-Schlafpause je Runde (`SCHLAF_HELL_MS` in `schlaf.h`) und die Zeichendauer von `zeichneAlles()`.

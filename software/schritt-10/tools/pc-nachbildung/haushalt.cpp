@@ -99,6 +99,12 @@ int main() {
   for (int i = 0; i < 200; i++) { simMillis += 120; haushaltBewegen(jetztMs()); }
   zeichneAlles(); foto("haus-partner.pgm");
   PRUEFE(partnerB.breite > 0 && partnerB.x >= 20 && partnerB.x <= 310 && partnerB.fuss >= 140 && partnerB.fuss <= 200, "der Partner läuft frei im Zimmer (Originalgröße)");
+  { // Nur waagerecht, immer auf der Höhe des gespielten Tamagotchis
+    bool nurWaagerecht = true; int xMin = 999, xMax = 0;
+    partnerB.fuss = 150;
+    for (int i = 0; i < 400; i++) { simMillis += 120; haushaltBewegen(jetztMs()); if (partnerB.fuss != RAUM_HEIM_Y) nurWaagerecht = false; xMin = min(xMin, partnerB.x); xMax = max(xMax, partnerB.x); }
+    PRUEFE(nurWaagerecht && xMax - xMin > 60, "Partner geht nur waagerecht auf der Höhe des gespielten Tamagotchis (über die Breite)");
+  }
   // Ei legen
   const ms_t eiZeit = haushalt.eiGeplant;
   zeit(eiZeit); haushaltTakt(jetztMs());
@@ -116,6 +122,7 @@ int main() {
   PRUEFE(pet.generation == 3 && !pet.name[0] && phaseBei(pet, jetztMs()) == BABY && pet.muenzen == muenzen, "das Ei ist geschlüpft: neues Baby (Generation 3), ohne Namen, Münzen bleiben");
   PRUEFE(haushalt.partner == 255 && haushalt.eiZustand == 0, "der Partner ist wieder weg");
   PRUEFE(sammlung.anzahl == 0, "das Baby beginnt mit leerer Sammlung");
+  { uint8_t v[4]; memcpy(v, erbe.vorige, 4); PRUEFE(v[0] == 0 && v[1] == 0 && v[2] == 0 && v[3] == 0, "Mama behält Evis Aussehen (erbe.vorige), egal was das Baby erbt"); }
   PRUEFE(haushalt.vorigeDa == 1 && !strcmp(haushalt.vorigeName, "Zora"), "das Tamagotchi davor lebt im Haus weiter");
   PRUEFE(stamm.anzahl == 1 && !strcmp(stamm.eintrag[0].name, "Zora") && stamm.eintrag[0].alterStd == 240 && stamm.eintrag[0].phase == OMA, "Zora steht mit ihrem ganzen Leben (10 Tage) im Stammbaum");
   PRUEFE(stamm.elternAktuell == partnerFigur && stamm.elternNameAktuell == partnerCode, "Eltern des Babys: Zora und der Partner (Name gespeichert)");

@@ -99,7 +99,7 @@ void liebeJa(ms_t jetzt) {
   haushalt.eiZustand = 0;
   haushalt.abgelehntKlopf = 0;
   haushaltGeaendert = true;
-  partnerB.x = 285; partnerB.fuss = 194; partnerB.modus = 0; partnerB.bis = 0;     // kommt zur Tür herein
+  partnerB.x = 285; partnerB.fuss = RAUM_HEIM_Y; partnerB.modus = 0; partnerB.bis = 0;     // kommt zur Tür herein
   speichern(jetzt);
   piep(TON(TON_MUENZE));
   static char text[80];
@@ -130,16 +130,20 @@ void liebeTouch(int x, int y) {
 }
 
 // Eine Figur ohne Möbel davor (Bild 72 × 64, Standlinie auf fuss) oder im Zimmer hinter Möbeln verdeckt
-static void bildFigurBesuch(int f, Phase ph, int cx, int fuss, bool spiegeln, bool tiefentest) {
+// prozent: Größe (100 = Originalgröße; im Zimmer ab 1.12.2026 wie die erwachsenen Tamagotchis = PHASEN_PROZENT[ERWACHSEN])
+static void bildFigurBesuch(int f, Phase ph, int cx, int fuss, bool spiegeln, bool tiefentest, int prozent = 100) {
   const BesuchBild& b = BESUCH_BILD[f][ph - BABY];
-  ellipseFuellen(cx, fuss, 18, 2, 119);
-  const int oy = fuss - BESUCH_STANDLINIE + b.y;
-  for (int y = 0; y < b.bild.h; y++) for (int x = 0; x < b.bild.w; x++) {
-    if (!b.bild.deckt(x, y)) continue;
-    const int cxPix = spiegeln ? BESUCH_BREITE - 1 - (b.x + x) : b.x + x;
-    const int px = cx - BESUCH_BREITE / 2 + cxPix, py = oy + y;
+  ellipseFuellen(cx, fuss, 18 * prozent / 100, 2, 119);
+  // Zielpunkte in Originalkoordinaten zurückrechnen (nächster Nachbar), Standlinie bleibt auf fuss
+  const int links = (b.x * prozent) / 100, oben = ((b.y - BESUCH_STANDLINIE) * prozent) / 100;
+  const int zw = max(1, (int)b.bild.w * prozent / 100), zh = max(1, (int)b.bild.h * prozent / 100);
+  for (int y = 0; y < zh; y++) for (int x = 0; x < zw; x++) {
+    const int sx = x * 100 / prozent, sy = y * 100 / prozent;
+    if (sx >= b.bild.w || sy >= b.bild.h || !b.bild.deckt(sx, sy)) continue;
+    const int cxPix = spiegeln ? (BESUCH_BREITE * prozent / 100) - 1 - (links + x) : links + x;
+    const int px = cx - (BESUCH_BREITE * prozent / 100) / 2 + cxPix, py = fuss + oben + y;
     if (tiefentest && raumVerdeckt(false, fuss, px, py)) continue;
-    bild.drawPixel(px, py, b.bild.wert(x, y));
+    bild.drawPixel(px, py, b.bild.wert(sx, sy));
   }
 }
 
@@ -156,7 +160,9 @@ void liebeZeichnen(ms_t jetzt) {
     const Phase mp = OMA;
     const Bild* b = ART[mp][7] ? ART[mp][7] : ART[mp][1];
     const int h = 70, w = max(1, (int)b->w * h / b->h);
+    erbeAnsicht = erbe.vorige;
     raumRasterZeichnen(*b, 160 - w / 2, 148 - h, w, h, false, false, false, 0);
+    erbeAnsicht = nullptr;
   } else {
     const char* name = nameVonCode(park.liebeArt == 1 ? besuchNameCode(park.liebeKandidat, pet) : besuchNameCode(park.liebeKandidat, pet));
     if (park.liebeArt == 1) snprintf(z1, sizeof(z1), "Es klopft! Vor der Tür steht %s.", name);
@@ -238,7 +244,7 @@ void haushaltSchluepfen(ms_t jetzt) {
   haushalt.eiGeplant = 0;
   haushalt.abgelehntKlopf = 0;
   haushaltGeaendert = true;
-  vorigeB.x = 200; vorigeB.fuss = 190; vorigeB.modus = 0; vorigeB.bis = 0;
+  vorigeB.x = 200; vorigeB.fuss = RAUM_HEIM_Y; vorigeB.modus = 0; vorigeB.bis = 0;
   // Das Baby ist das neue Tamagotchi der Nutzerin
   pet = neuesTier(jetzt, 0, "", false, alt.muenzen, alt.generation + 1);
   sammlung = Sammlung();
@@ -293,34 +299,31 @@ void haushaltTakt(ms_t jetzt) {
 }
 
 // ---------- Bewohner im Zimmer ----------
+// Seit 1.12.2026 (Wunsch der Nutzerin): Partner und das Tamagotchi davor gehen nur noch waagerecht, auf der Höhe des
+// gespielten Tamagotchis (RAUM_HEIM_Y), über die ganze Zimmerbreite und immer vor den Möbeln – nie dahinter.
 static void bewohnerZiel(Bewohner& b, bool nachts, ms_t jetzt) {
   const auto& t = einrichtung.platz[Z_TEPPICH];
-  const int tx = t.aufgestellt ? t.x + ZG_TEPPICH.w / 2 : 120, tf = t.aufgestellt ? t.fuss - 2 : 190;
-  if (nachts) { b.zielX = tx; b.zielFuss = tf; b.modus = 1; b.bis = millis() + 60000; return; }
-  const int wurf = random(0, 10);
-  if (wurf < 4) { b.modus = 0; b.bis = millis() + random(3000, 9000); return; }
-  if (wurf < 6) { b.zielX = 72; b.zielFuss = 162; b.modus = 2; b.bis = millis() + 12000; return; }   // aus dem Fenster schauen
-  for (int i = 0; i < 12; i++) {
-    const int x = random(40, 290), f = random(150, 196);
-    if (zimmerBodenFrei(einrichtung, x, f, false)) { b.zielX = x; b.zielFuss = f; b.modus = 1; b.bis = millis() + 9000; return; }
-  }
-  b.zielX = tx; b.zielFuss = tf; b.modus = 1; b.bis = millis() + 9000;
+  const int tx = t.aufgestellt ? t.x + ZG_TEPPICH.w / 2 : 120;
+  b.zielFuss = RAUM_HEIM_Y;
+  if (nachts) { b.zielX = tx; b.modus = 1; b.bis = millis() + 60000; return; }
+  if (random(0, 10) < 5) { b.modus = 0; b.bis = millis() + random(3000, 9000); return; }   // steht und schaut
+  b.zielX = random(30, 300); b.modus = 1; b.bis = millis() + 9000;
 }
 
 static void bewohnerBewegen(Bewohner& b, bool nachts, bool liegt, ms_t jetzt) {
+  b.fuss = RAUM_HEIM_Y;                                              // nie nach oben oder unten
   if (liegt) { b.modus = 3; return; }
   if (b.modus == 0 || (int32_t)(millis() - b.bis) >= 0) {
     if (b.modus == 0 && (int32_t)(millis() - b.bis) < 0) return;
     bewohnerZiel(b, nachts, jetzt);
   }
-  if (b.modus == 1 || b.modus == 2) {
-    const int dx = max(-4, min(4, b.zielX - b.x)), dy = max(-3, min(3, b.zielFuss - b.fuss));
+  if (b.modus == 1) {
+    const int dx = max(-4, min(4, b.zielX - b.x));
     if (dx) b.flip = dx > 0;
-    b.x += dx; b.fuss += dy;
-    if (!dx && !dy) {                        // angekommen
-      if (b.modus == 1 && nachts) b.modus = 3;                       // auf dem Teppich einschlafen
-      else if (b.modus == 1) { b.modus = 0; b.bis = millis() + random(3000, 8000); }
-      else { b.flip = false; }               // am Fenster: bleibt stehen, bis die Zeit um ist
+    b.x += dx;
+    if (!dx) {                               // angekommen
+      if (nachts) b.modus = 3;               // auf dem Teppich einschlafen
+      else { b.modus = 0; b.bis = millis() + random(3000, 8000); }
     }
   } else if (b.modus == 3 && !nachts) {
     b.modus = 0; b.bis = 0;
@@ -366,9 +369,11 @@ void haushaltZeichnen(ms_t jetzt) {
   if (haushalt.partner != 255) {
     Bewohner& b = partnerB;
     const int lift = bewohnerHopf(b);
-    bildFigurBesuch(haushalt.partner, ERWACHSEN, b.x, b.fuss - lift, b.flip, true);
+    const int p = PHASEN_PROZENT[ERWACHSEN];
+    bildFigurBesuch(haushalt.partner, ERWACHSEN, b.x, b.fuss - lift, b.flip, false, p);   // vor den Möbeln
     const BesuchBild& bb = BESUCH_BILD[haushalt.partner][ERWACHSEN - BABY];
-    b.links = b.x - BESUCH_BREITE / 2 + bb.x; b.breite = bb.bild.w; b.oben = b.fuss - BESUCH_STANDLINIE + bb.y; b.hoehe = bb.bild.h;
+    b.links = b.x - BESUCH_BREITE * p / 200 + bb.x * p / 100; b.breite = bb.bild.w * p / 100;
+    b.oben = b.fuss + (bb.y - BESUCH_STANDLINIE) * p / 100; b.hoehe = bb.bild.h * p / 100;
     if (b.modus == 3) schreibe(bild, b.x + 8, b.oben - 6, "z", 0, 1, true);
   }
   // Das Tamagotchi davor (Evi-Zeichnung seiner Lebensphase)
@@ -381,7 +386,9 @@ void haushaltZeichnen(ms_t jetzt) {
     const int h = raumFigurHoehe(*bi, ph, b.fuss, false, false), w = max(1, (int)bi->w * h / bi->h);
     const int lift = jetzt >= tod ? 0 : bewohnerHopf(b);
     ellipseFuellen(b.x, b.fuss, w / 3, 2, 119);
-    raumRasterZeichnen(*bi, b.x - w / 2, b.fuss - h - lift, w, h, b.flip, true, false, b.fuss);
+    erbeAnsicht = erbe.vorige;                       // Mama behält ihr Aussehen
+    raumRasterZeichnen(*bi, b.x - w / 2, b.fuss - h - lift, w, h, b.flip, false, false, b.fuss);   // immer vor den Möbeln
+    erbeAnsicht = nullptr;
     b.links = b.x - w / 2; b.oben = b.fuss - h; b.breite = w; b.hoehe = h;
     if (b.modus == 3 && jetzt < tod) schreibe(bild, b.x + 10, b.oben - 6, "z", 0, 1, true);
   }

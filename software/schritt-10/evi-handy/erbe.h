@@ -2,6 +2,7 @@
 // Evi hat überall Fassung 0. Schlüpft ein Baby von Evi und einer Figur mit eigenen Zeichnungen (Funke), erbt es jedes Merkmal
 // zufällig von einem Elternteil. Die erwachsene Gestalt wird daraus zusammengesetzt (grau.h, kreuzung.h aus tools/make-kreuzung.py).
 // Seit 1.12.2026 zeigen Baby und Erwachsene die Mischung (kreuzung.h hat beide Stufen); der Teenager bleibt Evi, bis seine Teile da sind.
+// Das Tamagotchi davor behält sein Aussehen (erbe.vorige), solange es im Zimmer lebt.
 // Das Erbe wird einmal beim Schlüpfen ausgewürfelt, im EEPROM gespeichert und gilt dann für das ganze Leben dieses Tamagotchis.
 #pragma once
 #include "kreuzung.h"
@@ -13,13 +14,18 @@ struct ErbeStand {
   uint32_t kennung;
   uint16_t version, groesse;
   uint8_t gen[4];            // Fassung von Ohren, Schwanz, Krause, Gesichtsmuster (0 = Evi)
-  uint8_t reserviert[4];
+  uint8_t vorige[4];         // Merkmale des Tamagotchis davor (Mama/Papa im Zimmer); 0 = Evi. Seit 1.12.2026 (vorher reserviert, immer 0)
   uint32_t pruefsumme;
 };
 ErbeStand erbe = {ERBE_KENNUNG, ERBE_VERSION, sizeof(ErbeStand), {0, 0, 0, 0}, {0, 0, 0, 0}, 0};
 bool erbeGeaendert = false;
 
-bool erbeGemischt() { return erbe.gen[0] | erbe.gen[1] | erbe.gen[2] | erbe.gen[3]; }
+// Welche Merkmale gerade gezeichnet werden: normal die des jetzigen Tamagotchis; für das Tamagotchi davor (Mama im Zimmer)
+// zeigt erbeAnsicht auf erbe.vorige. Nach dem Zeichnen wieder auf nullptr setzen.
+const uint8_t* erbeAnsicht = nullptr;
+static inline const uint8_t* erbeGenJetzt() { return erbeAnsicht ? erbeAnsicht : erbe.gen; }
+static inline bool erbeGenGemischt(const uint8_t* g) { return g[0] | g[1] | g[2] | g[3]; }
+bool erbeGemischt() { return erbeGenGemischt(erbeGenJetzt()); }
 
 void erbeLaden() {
   ErbeStand e;
@@ -46,6 +52,8 @@ void erbeSpeichern() {
 // Das Baby erbt jedes Merkmal zufällig von dem Tamagotchi davor (erbe) oder von der Figur `figur` (Nummer wie BESUCH_NAME,
 // 255 = unbekannt). Hat die Figur keine eigenen Zeichnungen (KREUZ_FIGUR = 255), bleibt das Merkmal wie beim Tamagotchi davor.
 void erbeVererben(int figur) {
+  // Mama behält ihre Merkmale: Sie werden gemerkt, bevor das Baby seine bekommt (Wunsch der Nutzerin 1.12.2026)
+  memcpy(erbe.vorige, erbe.gen, 4);
   for (int a = 0; a < 4; a++) {
     const uint8_t vom = (figur >= 0 && figur < 20) ? KREUZ_FIGUR[figur][a] : 255;
     if (vom != 255 && vom < KREUZ_TAMAS && random(2)) erbe.gen[a] = vom;

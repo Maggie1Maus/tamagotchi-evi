@@ -11,7 +11,8 @@ int raumFigurHoehe(const Bild& b, Phase ph, int fuss, bool draussen, bool fundPo
   static const int FUND_BASIS[5] = {1,70,82,86,82};
   if (ph > TOT) return 1;
   const int norm = ph == EI || ph == TOT ? b.h : fundPose ? FUND_BASIS[ph] : ART[ph][1]->h;
-  return max(1, (int)b.h * HOEHE[ph] * (raumImBett ? 100 : EVI_GROESSE_PROZENT) / 100 * raumSkala(fuss,draussen) / (max(1,norm) * 1000));
+  const int pp = raumImBett ? 100 : PHASEN_PROZENT[ph];
+  return max(1, (int)b.h * HOEHE[ph] * (raumImBett ? 100 : EVI_GROESSE_PROZENT) / 100 * pp / 100 * raumSkala(fuss,draussen) / (max(1,norm) * 1000));
 }
 bool raumMaske(const uint8_t* maske, int x, int y) {
   return x >= 0 && x < 320 && y >= 27 && y < 201 && (maske[(y-27)*40+x/8] & (0x80>>(x%8)));

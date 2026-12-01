@@ -486,7 +486,7 @@ static void parkFigurZeichnen(Phase ph, uint32_t m) {
   if (pose >= 0) {
     const ZimmerBild& e = *PARK_EVI[ph - BABY][pose];
     const int basis[] = {70, 82, 86, 82};
-    const int h = max(1, raumFigurHoehe(*ART[ph][1], ph, fuss, true, false) * 4 * PARK_GROESSE_Z * e.h /
+    const int h = max(1, parkAusgleich(ph, raumFigurHoehe(*ART[ph][1], ph, fuss, true, false)) * 4 * PARK_GROESSE_Z * e.h /
                                   (5 * PARK_GROESSE_N * basis[ph - BABY]));
     const int w = max(1, e.w * h / e.h);
     ellipseFuellen(park.fuesse.x, fuss, max(3, w / 5), 1, 119);
@@ -499,7 +499,7 @@ static void parkFigurZeichnen(Phase ph, uint32_t m) {
   } else {
     const bool unterwegs = park.phase == PARK_LAEUFT;
     const Bild& e = unterwegs ? *laufBild(ph) : *ART[ph][1];
-    const int h = max(1, raumFigurHoehe(e, ph, fuss, true, false) * 4 * PARK_GROESSE_Z / (5 * PARK_GROESSE_N));
+    const int h = max(1, parkAusgleich(ph, raumFigurHoehe(e, ph, fuss, true, false)) * 4 * PARK_GROESSE_Z / (5 * PARK_GROESSE_N));
     const int w = max(1, e.w * h / e.h);
     ellipseFuellen(park.fuesse.x, fuss, max(3, w / 5), 1, 119);
     raumRasterZeichnen(e, park.fuesse.x - w / 2, fuss - h + 1 - (unterwegs ? m / 125 % 2 * 2 : 0),

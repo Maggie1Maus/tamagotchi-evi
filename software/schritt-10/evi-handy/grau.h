@@ -40,7 +40,7 @@ static const uint8_t* kreuzBauen(const KPose& p, const uint8_t gen[4]) {
 
 // Graustufen-Daten zu einem Bild oder nullptr
 static const uint8_t* grauDaten(const Bild& b) {
-  if (erbeGemischt()) if (const KPose* kp = kreuzPoseFinden(b)) return kreuzBauen(*kp, erbe.gen);
+  if (erbeGemischt()) if (const KPose* kp = kreuzPoseFinden(b)) return kreuzBauen(*kp, erbeGenJetzt());
   static const Bild* letzte = nullptr;
   static const uint8_t* letzteDaten = nullptr;
   if (&b == letzte) return letzteDaten;
