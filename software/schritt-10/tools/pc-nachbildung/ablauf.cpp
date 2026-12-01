@@ -36,6 +36,20 @@ int main() {
   bildschirmAn = true; letzteBeruehrung = millis();
   laufen(5 * 60000);
   PRUEFE(bildschirmAn, "Bildschirm bleibt an (auch nach 5 Minuten)");
+  { // Menü: schnelles Neuzeichnen der Auswahl ergibt dasselbe Bild wie das volle Zeichnen
+    druecken(K_START);
+    PRUEFE(menueOffen && menueAnzahl > 2, "START öffnet das Menü");
+    zeichneAlles();
+    druecken(K_DOWN);
+    const bool schnell = menueSchnellZeichnen();
+    static uint8_t a[BREITE * HOEHE];
+    memcpy(a, bild.getBuffer(), sizeof(a));
+    const int auswahl = gewaehlt;
+    zeichneAlles();
+    PRUEFE(schnell && auswahl == gewaehlt && !memcmp(a, bild.getBuffer(), sizeof(a)), "Menü-Auswahl: schnelles Neuzeichnen = volles Bild");
+    druecken(K_START);
+    PRUEFE(!menueOffen, "START schließt das Menü");
+  }
   druecken(K_RESET);
   PRUEFE(!bildschirmAn, "RESET schaltet den Bildschirm aus");
   PRUEFE(dunkelSeit > 0, "dunkelSeit gesetzt");

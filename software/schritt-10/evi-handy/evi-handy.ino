@@ -716,6 +716,25 @@ void zeichneZeile(Phase ph, Stimmung s, ms_t jetzt) {
   }
 }
 
+// Menü schnell (1.12.2026, Wunsch der Nutzerin: das Steuerkreuz im Menü war zu träge). Das ganze Zimmer neu zu zeichnen
+// (Himmel, Möbel, Tamagotchis in Graustufen) dauert; für eine neue Menü-Auswahl reicht es, den Bereich unter dem Menü
+// zurückzukopieren und nur das Menü neu zu zeichnen. Die Kopie entsteht bei jedem normalen Zeichnen mit offenem Menü.
+const int MENUE_KOPIE_X = 160, MENUE_KOPIE_B = BREITE - MENUE_KOPIE_X;
+static uint8_t menueKopie[MENUE_KOPIE_B * 201];   // rechte Bildhälfte von oben bis zur Textzeile (ZEILE_Y = 201)
+static bool menueKopieGueltig = false;
+
+bool menueSchnellZeichnen() {
+  if (!menueKopieGueltig || !menueOffen || !bildschirmAn || spiel.aktiv || parkOffen() || zimmerEditor.offen ||
+      sideboard.phase != SB_ZU) return false;
+  uint8_t* puffer = bild.getBuffer();
+  for (int y = 0; y < ZEILE_Y; y++) memcpy(puffer + y * BREITE + MENUE_KOPIE_X, menueKopie + y * MENUE_KOPIE_B, MENUE_KOPIE_B);
+  bild.markieren();
+  zeichneMenue();
+  freundZeichnen();
+  zeigen();
+  return true;
+}
+
 void zeichneAlles() {
   if (parkOffen()) { parkZeichnen(jetztMs()); return; }
   if (zimmerEditor.offen) { zimmerEditorZeichnen(); return; }
@@ -748,6 +767,11 @@ void zeichneAlles() {
   if (ritual.aktiv) zeichneGeschichte();
   if (!spiel.aktiv) zeichneStatus(ph);            // im Spiel tritt die Leiste zur Seite
   zeichneZeile(ph, s, jetzt);
+  menueKopieGueltig = menueOffen && !spiel.aktiv;
+  if (menueKopieGueltig) {
+    const uint8_t* puffer = bild.getBuffer();
+    for (int y = 0; y < ZEILE_Y; y++) memcpy(menueKopie + y * MENUE_KOPIE_B, puffer + y * BREITE + MENUE_KOPIE_X, MENUE_KOPIE_B);
+  }
   if (menueOffen) zeichneMenue();
   if (!spiel.aktiv) freundZeichnen();   // Geburtstag einstellen (freunde.ino)
   zeigen();
@@ -1211,7 +1235,7 @@ void loop() {
       bildschirmEin();
       knopf((Knopf)k);
       // Sofort zeigen, was der Druck bewirkt hat (Menü-Auswahl, Namensfeld …), nicht erst beim nächsten 120-ms-Takt.
-      if (bildschirmAn && !spiel.aktiv) { zeichneAlles(); letztesBild = millis(); }
+      if (bildschirmAn && !spiel.aktiv) { if (!menueSchnellZeichnen()) zeichneAlles(); letztesBild = millis(); }
     }
   }
 

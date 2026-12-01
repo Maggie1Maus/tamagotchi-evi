@@ -1,5 +1,9 @@
 # Tamagotchi-Projekt – Stand zum Weiterarbeiten
 
+## Menü mit Steuerkreuz schneller (1. Dezember 2026)
+
+- **Wunsch der Nutzerin:** Im Menü reagierte das Steuerkreuz noch zu langsam. **Ursache:** Jede Auswahl zeichnete das ganze Zimmer (Himmel, Möbel, Tamagotchis in Graustufen) neu und verglich dann das ganze Bild. **Jetzt** (`menueSchnellZeichnen` in `evi-handy.ino`): Beim normalen Zeichnen mit offenem Menü wird die rechte Bildhälfte (x ab 160, bis zur Textzeile, rund 32 KB) vor dem Menü kopiert; beim Hoch/Runter wird sie zurückkopiert und nur das Menü neu gezeichnet. Der Test in `ablauf.cpp` prüft, dass das schnelle Bild Punkt für Punkt dem vollen gleicht. Zeichnen ohne Menü, Spiele, Park: unverändert. Am Board noch nicht ausprobiert; falls es noch zäh ist, wäre der nächste Schritt, die Pause von 2 ms je Runde (`SCHLAF_HELL_MS`) im Menü zu streichen.
+
 ## Proportionen, Mamas Aussehen, Bewegung im Zimmer (1. Dezember 2026)
 
 - **Größen** (`PHASEN_PROZENT` in `raumtiefe.h`): Baby −10 %, Erwachsene und Oma +15 %, Teenager wie bisher. Gilt im Zimmer; der Partner im Zimmer wird ebenfalls um 15 % vergrößert (`bildFigurBesuch` mit Prozent). Park und Dorf rechnen Erwachsene/Oma zurück (`parkAusgleich`), damit sie so groß wie die Besucher bleiben; das Baby ist dort 10 % kleiner. Im Tierbett gilt die alte Größe.
